@@ -1,0 +1,2640 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exerciseur de Stœchiométrie — Chimie</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slatechem: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              700: '#334155',
+              800: '#1e293b',
+              900: '#0f172a',
+            },
+            tealchem: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f4f7f9;
+      color: #1e293b;
+    }
+    sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      bottom: -0.25em;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+    .chem-formula {
+      font-variant-numeric: lining-nums;
+      letter-spacing: 0.01em;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeSlideIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- En-tête principal -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center shadow-inner">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.172a2 2 0 01-.586 1.414l-4.828 4.828A2 2 0 004 15.828V19a2 2 0 002 2h12a2 2 0 002-2v-3.172a2 2 0 00-.586-1.414l-4.828-4.828A2 2 0 0114 8.172V3" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Exerciseur de Stœchiométrie</h1>
+          <p class="text-xs text-slate-300 hidden sm:block">Chimie générale — Secondaire &amp; Cégep</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 sm:gap-5">
+        <!-- Compteur de session et réinitialisation -->
+        <div class="flex items-center gap-2 sm:gap-3 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+          <div class="flex items-center gap-1.5" title="Exercices réussis">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span class="text-slate-300">Réussis :</span>
+            <span id="stat-solved" class="font-bold text-white">0</span>
+          </div>
+          <span class="text-slate-600">|</span>
+          <div class="flex items-center gap-1.5" title="Série de réussites consécutives">
+            <span class="text-amber-400">★</span>
+            <span class="text-slate-300">Série :</span>
+            <span id="stat-streak" class="font-bold text-amber-300">0</span>
+          </div>
+          <span class="text-slate-600">|</span>
+          <button id="btn-reset-session" type="button" title="Réinitialiser les statistiques et l'historique des exercices" class="inline-flex items-center gap-1 text-slate-300 hover:text-rose-300 transition text-xs font-medium px-1.5 py-0.5 rounded hover:bg-slate-700/80">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span class="hidden md:inline">Réinitialiser</span>
+          </button>
+        </div>
+
+        <!-- Bouton Tableau périodique -->
+        <button id="btn-toggle-molar-modal" type="button" class="inline-flex items-center gap-1.5 bg-teal-600 hover:bg-teal-500 active:bg-teal-700 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl transition shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span>Tableau périodique</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenu principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Bandeau discret de restauration de session -->
+    <div id="session-restored-toast" class="hidden mb-4 px-4 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-900 text-xs sm:text-sm flex items-center justify-between gap-3 animate-fade-in">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+        <span><strong>Session restaurée :</strong> votre exercice en cours et vos réponses ont été récupérés automatiquement.</span>
+      </div>
+      <button type="button" id="btn-dismiss-toast" class="text-teal-700 hover:text-teal-950 font-semibold text-xs underline shrink-0">Fermer</button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- COLONNE GAUCHE : Panneau de contrôle de la difficulté -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            </svg>
+            Paramètres &amp; Difficulté
+          </h2>
+          <span id="difficulty-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-100 text-teal-800">
+            Intermédiaire
+          </span>
+        </div>
+
+        <!-- Jauge visuelle de difficulté -->
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
+          <div class="flex justify-between items-center text-xs font-medium text-slate-600">
+            <span>Indice de complexité</span>
+            <span id="difficulty-score-label" class="font-mono font-bold text-slate-800">45 / 100</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="difficulty-bar" class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: 45%;"></div>
+          </div>
+          <!-- Boutons de préréglage rapide -->
+          <div class="pt-2">
+            <p class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 mb-2">Niveaux prédéfinis</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-1.5" id="preset-buttons">
+              <button type="button" data-preset="debutant" class="preset-btn text-xs font-semibold py-2 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
+                Débutant
+              </button>
+              <button type="button" data-preset="intermediaire" class="preset-btn text-xs font-semibold py-2 px-2.5 rounded-lg border border-teal-600 bg-teal-600 text-white transition">
+                Intermédiaire
+              </button>
+              <button type="button" data-preset="avance" class="preset-btn text-xs font-semibold py-2 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
+                Avancé
+              </button>
+              <button type="button" data-preset="expert" class="preset-btn text-xs font-semibold py-2 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
+                Expert
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cases à cocher détaillées -->
+        <div class="space-y-4 text-sm">
+
+          <!-- Groupe 1 : Équation chimique -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">1. Équation chimique</h3>
+
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" id="opt-complete-eq" class="mt-0.5 w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
+              <div class="leading-snug">
+                <span class="font-semibold text-slate-800 block">Compléter l'équation</span>
+                <span class="text-xs text-slate-500">Trouver les produits (combustions &amp; neutralisations uniquement)</span>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" id="opt-balance-eq" class="mt-0.5 w-4 h-4 rounded text-teal-600 focus:ring-teal-500" checked />
+              <div class="leading-snug">
+                <span class="font-semibold text-slate-800 block">Balancer l'équation</span>
+                <span class="text-xs text-slate-500">Déterminer les coefficients stœchiométriques entiers</span>
+              </div>
+            </label>
+          </div>
+
+          <!-- Groupe 2 : Rapports stœchiométriques -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">2. Rapports stœchiométriques</h3>
+
+            <label class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" id="opt-ratio-mol" class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500" checked />
+              <span class="font-medium text-slate-700">Rapport des moles <span class="text-xs text-slate-400">(n/n : mol, mol/L)</span></span>
+            </label>
+
+            <label class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" id="opt-ratio-mass" class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500" checked />
+              <span class="font-medium text-slate-700">Rapport des masses <span class="text-xs text-slate-400">(m/m : g, g/L)</span></span>
+            </label>
+
+            <label class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" id="opt-ratio-mixed" class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
+              <span class="font-medium text-slate-700">Mélange moles &amp; masses <span class="text-xs text-slate-400">(m/n ou n/m)</span></span>
+            </label>
+          </div>
+
+          <!-- Groupe 3 : Solutions & Concentration -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">3. Solutions (C = n/V ou C = m/V)</h3>
+
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" id="opt-sol-given" class="mt-0.5 w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
+              <div class="leading-snug">
+                <span class="font-medium text-slate-800 block">Donnée en solution (C et V)</span>
+                <span class="text-xs text-slate-500">Concentration en mol/L (si n) ou g/L (si m)</span>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" id="opt-sol-target" class="mt-0.5 w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
+              <div class="leading-snug">
+                <span class="font-medium text-slate-800 block">Trouver une concentration</span>
+                <span class="text-xs text-slate-500">En mol/L (si n) ou g/L (si m) dans un volume V</span>
+              </div>
+            </label>
+          </div>
+
+          <!-- Groupe 4 : Complexité supplémentaire -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">4. Option avancée</h3>
+
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" id="opt-multi-unknown" class="mt-0.5 w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
+              <div class="leading-snug">
+                <span class="font-medium text-slate-800 block">2 substances inconnues</span>
+                <span class="text-xs text-slate-500">Demander simultanément deux quantités distinctes</span>
+              </div>
+            </label>
+          </div>
+
+        </div>
+
+        <button id="btn-new-exercise-sidebar" type="button" class="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Générer un nouvel exercice
+        </button>
+      </aside>
+
+      <!-- COLONNE DROITE : Zone de travail de l'élève et aide pas-à-pas -->
+      <section class="lg:col-span-8 space-y-6">
+
+        <!-- Carte de l'énoncé du problème -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-gradient-to-r from-slate-800 to-teal-900 px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-white">
+            <div class="flex items-center gap-2.5">
+              <span id="problem-category-badge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-teal-500/20 border border-teal-400/40 text-teal-100">
+                Combustion
+              </span>
+              <span id="problem-type-badge" class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-white/10 text-slate-200">
+                Rapport des masses
+              </span>
+            </div>
+            <!-- Navigation dans l'historique des exercices -->
+            <div class="flex items-center gap-1.5 bg-slate-900/40 border border-white/15 rounded-lg px-2 py-1">
+              <button id="btn-prev-history" type="button" title="Revenir à l'exercice précédent" class="p-1 rounded hover:bg-white/15 disabled:opacity-35 disabled:pointer-events-none transition" disabled>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <span id="problem-number" class="text-xs font-mono text-slate-200 px-1.5">Exercice #1</span>
+              <button id="btn-next-history" type="button" title="Aller à l'exercice suivant dans l'historique" class="p-1 rounded hover:bg-white/15 disabled:opacity-35 disabled:pointer-events-none transition" disabled>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="p-6 space-y-5">
+            <!-- Énoncé textuel -->
+            <div id="problem-statement" class="text-base sm:text-lg text-slate-800 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+              <!-- Rempli dynamiquement -->
+            </div>
+
+            <!-- Rappel compact des masses molaires des espèces de la réaction -->
+            <div id="molar-masses-box" class="flex flex-wrap items-center gap-2 text-xs text-slate-600 bg-teal-50/60 border border-teal-100 px-3.5 py-2.5 rounded-xl">
+              <span id="molar-masses-title" class="font-semibold text-teal-800">Masses molaires utiles :</span>
+              <div id="problem-molar-masses" class="flex flex-wrap gap-x-3 gap-y-1">
+                <!-- Rempli dynamiquement -->
+              </div>
+            </div>
+
+            <!-- ZONE ÉTAPE A & B : Équation chimique (complétion et/ou balancement) -->
+            <div class="space-y-3 pt-1">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-xs flex items-center justify-center font-bold">1</span>
+                  Équation chimique
+                </h3>
+                <span id="eq-instruction-hint" class="text-xs text-slate-500">
+                  Équation déjà balancée
+                </span>
+              </div>
+
+              <!-- Affichage interactif de l'équation -->
+              <div id="equation-workspace" class="p-4 sm:p-5 rounded-xl bg-slate-50 border-2 border-slate-200 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-lg sm:text-xl font-semibold text-slate-800">
+                <!-- Généré dynamiquement -->
+              </div>
+
+              <!-- Aide rapide pour la saisie de formules si Compléter l'équation est actif -->
+              <div id="formula-input-helper" class="hidden text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2 px-1">
+                <span>Astuce : tapez les chiffres normalement (ex. <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">CO2</code>, <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">H2O</code>, <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">Ca(NO3)2</code>), ils sont reconnus automatiquement.</span>
+              </div>
+            </div>
+
+            <!-- ZONE ÉTAPE C : Réponses numériques finales -->
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+              <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-xs flex items-center justify-center font-bold">2</span>
+                Votre réponse finale
+              </h3>
+
+              <div id="answers-workspace" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Champs de réponses générés dynamiquement -->
+              </div>
+            </div>
+
+            <!-- Zone de message de rétroaction immédiate -->
+            <div id="feedback-banner" class="hidden rounded-xl p-4 text-sm font-medium border animate-fade-in"></div>
+
+            <!-- Boutons d'action principaux -->
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <button id="btn-check-answer" type="button" class="flex-1 sm:flex-none px-6 py-3 bg-teal-600 hover:bg-teal-700 active:bg-teal-800 text-white font-bold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                Vérifier ma réponse
+              </button>
+
+              <button id="btn-request-hint" type="button" class="flex-1 sm:flex-none px-5 py-3 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-semibold text-sm rounded-xl transition flex items-center justify-center gap-2">
+                <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                </svg>
+                <span id="btn-hint-label">Besoin d'un indice / Aide pas-à-pas</span>
+              </button>
+
+              <button id="btn-next-exercise" type="button" class="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl transition ml-auto">
+                Nouvel exercice →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SYSTÈME D'AIDE PAS-À-PAS (Paliers 1 à 4) -->
+        <div id="scaffolding-container" class="hidden space-y-5 animate-fade-in">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              Guide de résolution pas-à-pas
+            </h2>
+            <span id="hint-step-indicator" class="text-xs font-semibold text-slate-500 bg-white px-3 py-1 rounded-full border border-slate-200">
+              Étape 1 / 4
+            </span>
+          </div>
+
+          <!-- PALIER 1 : Validation de l'équation chimique (si applicable) -->
+          <div id="step-1-card" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-xs font-bold">Palier 1</span>
+                Identification des produits de la réaction
+              </h3>
+              <span id="step-1-status" class="text-xs font-bold"></span>
+            </div>
+            <div id="step-1-content" class="text-sm text-slate-700 space-y-2 leading-relaxed"></div>
+            <div class="pt-1 flex justify-end">
+              <button type="button" id="btn-next-step-1" class="text-xs font-bold px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition">
+                Passer à l'étape suivante →
+              </button>
+            </div>
+          </div>
+
+          <!-- PALIER 2 : Validation du balancement par bilan des atomes -->
+          <div id="step-2-card" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-xs font-bold">Palier 2</span>
+                Bilan des atomes (Réactifs vs Produits)
+              </h3>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btn-recheck-atoms" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition">
+                  Actualiser le bilan
+                </button>
+                <button type="button" id="btn-autofill-balance" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                  Corriger les coefficients
+                </button>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-600">
+              Pour qu'une équation soit balancée, le nombre d'atomes de chaque élément doit être identique du côté des réactifs et du côté des produits. Modifiez vos coefficients en haut puis cliquez sur « Actualiser le bilan ».
+            </p>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left border-collapse rounded-xl overflow-hidden border border-slate-200">
+                <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
+                  <tr>
+                    <th class="py-2.5 px-4 border-b border-slate-200">Élément</th>
+                    <th class="py-2.5 px-4 border-b border-slate-200 text-center">Atomes (Réactifs)</th>
+                    <th class="py-2.5 px-4 border-b border-slate-200 text-center">Atomes (Produits)</th>
+                    <th class="py-2.5 px-4 border-b border-slate-200 text-center">État</th>
+                  </tr>
+                </thead>
+                <tbody id="atom-balance-tbody" class="divide-y divide-slate-200">
+                  <!-- Rempli dynamiquement -->
+                </tbody>
+              </table>
+            </div>
+
+            <div id="step-2-feedback" class="text-xs font-medium"></div>
+
+            <div class="pt-1 flex justify-end">
+              <button type="button" id="btn-next-step-2" class="text-xs font-bold px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white transition">
+                Passer au tableau de stœchiométrie →
+              </button>
+            </div>
+          </div>
+
+          <!-- PALIER 3 : Tableau de stœchiométrie (« 1 recette ») -->
+          <div id="step-3-card" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 text-xs font-bold">Palier 3</span>
+                Tableau de stœchiométrie (« 1 recette de base »)
+              </h3>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btn-check-stoich-table" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white transition">
+                  Vérifier le tableau
+                </button>
+                <button type="button" id="btn-fill-stoich-table" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                  Remplir automatiquement
+                </button>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-600">
+              Complétez les valeurs théoriques correspondant à <strong>1 recette</strong> (les coefficients entiers de l'équation balancée) :
+            </p>
+
+            <div class="overflow-x-auto">
+              <table id="stoich-table" class="w-full text-sm border-collapse border border-slate-300 rounded-xl overflow-hidden">
+                <!-- Généré dynamiquement selon les 4 rangées exactes demandées -->
+              </table>
+            </div>
+
+            <div id="step-3-feedback" class="text-xs font-medium"></div>
+
+            <div class="pt-1 flex justify-end">
+              <button type="button" id="btn-next-step-3" class="text-xs font-bold px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white transition">
+                Voir la résolution finale →
+              </button>
+            </div>
+          </div>
+
+          <!-- PALIER 4 : Résolution finale au choix (2 méthodes) -->
+          <div id="step-4-card" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <h3 class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-bold">Palier 4</span>
+                Résolution complète du problème
+              </h3>
+
+              <!-- Onglets des 2 méthodes -->
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+                <button type="button" id="tab-method-proportion" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition">
+                  Méthode 1 : Proportion / Rapports
+                </button>
+                <button type="button" id="tab-method-recipe" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
+                  Méthode 2 : Nombre de recettes (k)
+                </button>
+              </div>
+            </div>
+
+            <div id="method-1-content" class="space-y-4 text-sm text-slate-700">
+              <!-- Contenu généré dynamiquement -->
+            </div>
+
+            <div id="method-2-content" class="hidden space-y-4 text-sm text-slate-700">
+              <!-- Contenu généré dynamiquement -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modale : Tableau périodique complet (numéros atomiques et masses) -->
+  <div id="molar-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-6xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-bold text-base">Tableau périodique des éléments</h3>
+          <p class="text-xs text-slate-300">Numéro atomique (Z), symbole chimique et masse atomique (g/mol)</p>
+        </div>
+        <button id="btn-close-molar-modal" type="button" class="text-slate-300 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-3 sm:p-5 overflow-auto bg-slate-50">
+        <!-- Case agrandie de l'élément sélectionné -->
+        <div id="selected-element-banner" class="mb-4 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs">
+          <div class="flex items-center gap-4">
+            <div id="selected-element-card" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-2 border-teal-500 bg-gradient-to-br from-teal-50 to-white shadow-sm flex flex-col justify-between p-2.5 shrink-0 transition-all">
+              <div class="flex items-center justify-between">
+                <span id="sel-el-z" class="text-xs sm:text-sm font-mono font-bold text-slate-600">6</span>
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-teal-700 bg-teal-100/80 px-1.5 py-0.5 rounded">Z</span>
+              </div>
+              <div class="text-center leading-none">
+                <div id="sel-el-sym" class="text-2xl sm:text-3xl font-extrabold text-slate-900">C</div>
+                <div id="sel-el-name" class="text-[11px] font-semibold text-slate-600 truncate mt-1">Carbone</div>
+              </div>
+              <div id="sel-el-mass" class="text-center font-mono text-xs sm:text-sm font-bold text-teal-800 bg-teal-50 rounded-md py-0.5">
+                12,01 g/mol
+              </div>
+            </div>
+            <div class="space-y-1 text-center sm:text-left">
+              <p class="text-xs font-bold uppercase tracking-wider text-teal-700">Élément sélectionné</p>
+              <h4 id="sel-el-title" class="text-lg sm:text-xl font-bold text-slate-900">Carbone (C)</h4>
+              <p id="sel-el-details" class="text-xs sm:text-sm text-slate-600">
+                Numéro atomique : <strong class="font-mono text-slate-800">6</strong> • Masse atomique : <strong class="font-mono text-teal-800">12,01 g/mol</strong>
+              </p>
+              <p class="text-[11px] text-slate-400">Appuyez sur n'importe quel élément du tableau ci-dessous pour l'agrandir.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="atomic-masses-grid" class="min-w-[820px] grid gap-1" style="grid-template-columns: repeat(18, minmax(0, 1fr));">
+          <!-- Généré par JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. DONNÉES CHIMIQUES : MASSES ATOMIQUES & BANQUE DE 30 RÉACTIONS
+       ========================================================================= */
+
+    // Tableau périodique complet des 118 éléments : [Z, Symbole, Masse, Période/Rangée, Groupe/Colonne, Nom]
+    const PERIODIC_TABLE = [
+      [1,"H",1.01,1,1,"Hydrogène"],[2,"He",4.00,1,18,"Hélium"],
+      [3,"Li",6.94,2,1,"Lithium"],[4,"Be",9.01,2,2,"Béryllium"],[5,"B",10.81,2,13,"Bore"],[6,"C",12.01,2,14,"Carbone"],[7,"N",14.01,2,15,"Azote"],[8,"O",16.00,2,16,"Oxygène"],[9,"F",19.00,2,17,"Fluor"],[10,"Ne",20.18,2,18,"Néon"],
+      [11,"Na",22.99,3,1,"Sodium"],[12,"Mg",24.31,3,2,"Magnésium"],[13,"Al",26.98,3,13,"Aluminium"],[14,"Si",28.09,3,14,"Silicium"],[15,"P",30.97,3,15,"Phosphore"],[16,"S",32.07,3,16,"Soufre"],[17,"Cl",35.45,3,17,"Chlore"],[18,"Ar",39.95,3,18,"Argon"],
+      [19,"K",39.10,4,1,"Potassium"],[20,"Ca",40.08,4,2,"Calcium"],[21,"Sc",44.96,4,3,"Scandium"],[22,"Ti",47.87,4,4,"Titane"],[23,"V",50.94,4,5,"Vanadium"],[24,"Cr",52.00,4,6,"Chrome"],[25,"Mn",54.94,4,7,"Manganèse"],[26,"Fe",55.85,4,8,"Fer"],[27,"Co",58.93,4,9,"Cobalt"],[28,"Ni",58.69,4,10,"Nickel"],[29,"Cu",63.55,4,11,"Cuivre"],[30,"Zn",65.38,4,12,"Zinc"],[31,"Ga",69.72,4,13,"Gallium"],[32,"Ge",72.63,4,14,"Germanium"],[33,"As",74.92,4,15,"Arsenic"],[34,"Se",78.97,4,16,"Sélénium"],[35,"Br",79.90,4,17,"Brome"],[36,"Kr",83.80,4,18,"Krypton"],
+      [37,"Rb",85.47,5,1,"Rubidium"],[38,"Sr",87.62,5,2,"Strontium"],[39,"Y",88.91,5,3,"Yttrium"],[40,"Zr",91.22,5,4,"Zirconium"],[41,"Nb",92.91,5,5,"Niobium"],[42,"Mo",95.95,5,6,"Molybdène"],[43,"Tc",98,5,7,"Technétium"],[44,"Ru",101.07,5,8,"Ruthénium"],[45,"Rh",102.91,5,9,"Rhodium"],[46,"Pd",106.42,5,10,"Palladium"],[47,"Ag",107.87,5,11,"Argent"],[48,"Cd",112.41,5,12,"Cadmium"],[49,"In",114.82,5,13,"Indium"],[50,"Sn",118.71,5,14,"Étain"],[51,"Sb",121.76,5,15,"Antimoine"],[52,"Te",127.60,5,16,"Tellure"],[53,"I",126.90,5,17,"Iode"],[54,"Xe",131.29,5,18,"Xénon"],
+      [55,"Cs",132.91,6,1,"Césium"],[56,"Ba",137.33,6,2,"Baryum"],[57,"La",138.91,9,4,"Lanthane"],[58,"Ce",140.12,9,5,"Cérium"],[59,"Pr",140.91,9,6,"Praséodyme"],[60,"Nd",144.24,9,7,"Néodyme"],[61,"Pm",145,9,8,"Prométhium"],[62,"Sm",150.36,9,9,"Samarium"],[63,"Eu",151.96,9,10,"Europium"],[64,"Gd",157.25,9,11,"Gadolinium"],[65,"Tb",158.93,9,12,"Terbium"],[66,"Dy",162.50,9,13,"Dysprosium"],[67,"Ho",164.93,9,14,"Holmium"],[68,"Er",167.26,9,15,"Erbium"],[69,"Tm",168.93,9,16,"Thulium"],[70,"Yb",173.05,9,17,"Ytterbium"],[71,"Lu",174.97,9,18,"Lutécium"],
+      [72,"Hf",178.49,6,4,"Hafnium"],[73,"Ta",180.95,6,5,"Tantale"],[74,"W",183.84,6,6,"Tungstène"],[75,"Re",186.21,6,7,"Rhénium"],[76,"Os",190.23,6,8,"Osmium"],[77,"Ir",192.22,6,9,"Iridium"],[78,"Pt",195.08,6,10,"Platine"],[79,"Au",196.97,6,11,"Or"],[80,"Hg",200.59,6,12,"Mercure"],[81,"Tl",204.38,6,13,"Thallium"],[82,"Pb",207.2,6,14,"Plomb"],[83,"Bi",208.98,6,15,"Bismuth"],[84,"Po",209,6,16,"Polonium"],[85,"At",210,6,17,"Astate"],[86,"Rn",222,6,18,"Radon"],
+      [87,"Fr",223,7,1,"Francium"],[88,"Ra",226,7,2,"Radium"],[89,"Ac",227,10,4,"Actinium"],[90,"Th",232.04,10,5,"Thorium"],[91,"Pa",231.04,10,6,"Protactinium"],[92,"U",238.03,10,7,"Uranium"],[93,"Np",237,10,8,"Neptunium"],[94,"Pu",244,10,9,"Plutonium"],[95,"Am",243,10,10,"Américium"],[96,"Cm",247,10,11,"Curium"],[97,"Bk",247,10,12,"Berkélium"],[98,"Cf",251,10,13,"Californium"],[99,"Es",252,10,14,"Einsteinium"],[100,"Fm",257,10,15,"Fermium"],[101,"Md",258,10,16,"Mendélévium"],[102,"No",259,10,17,"Nobélium"],[103,"Lr",266,10,18,"Lawrencium"],
+      [104,"Rf",267,7,4,"Rutherfordium"],[105,"Db",268,7,5,"Dubnium"],[106,"Sg",269,7,6,"Seaborgium"],[107,"Bh",270,7,7,"Bohrium"],[108,"Hs",277,7,8,"Hassium"],[109,"Mt",278,7,9,"Meitnérium"],[110,"Ds",281,7,10,"Darmstadtium"],[111,"Rg",282,7,11,"Roentgenium"],[112,"Cn",285,7,12,"Copernicium"],[113,"Nh",286,7,13,"Nihonium"],[114,"Fl",289,7,14,"Flérovium"],[115,"Mc",290,7,15,"Moscovium"],[116,"Lv",293,7,16,"Livermorium"],[117,"Ts",294,7,17,"Tennesse"],[118,"Og",294,7,18,"Oganesson"]
+    ];
+
+    const ELEMENT_NAMES = {
+      H: "Hydrogène", C: "Carbone", N: "Azote", O: "Oxygène", Na: "Sodium",
+      Mg: "Magnésium", Al: "Aluminium", P: "Phosphore", S: "Soufre", Cl: "Chlore",
+      K: "Potassium", Ca: "Calcium", Fe: "Fer", Cu: "Cuivre", Zn: "Zinc",
+      Br: "Brome", Ag: "Argent", Ba: "Baryum"
+    };
+
+    const ATOMIC_MASSES = Object.fromEntries(PERIODIC_TABLE.map(([, sym, mass]) => [sym, mass]));
+
+    function calcMolarMass(formula) {
+      const atoms = parseFormulaAtoms(formula);
+      let total = 0;
+      for (const [el, count] of Object.entries(atoms)) {
+        total += (ATOMIC_MASSES[el] || 0) * count;
+      }
+      return Math.round(total * 100) / 100;
+    }
+
+    function sp(formula, name, coeff, canBeSolution = false) {
+      return { formula, name, coeff, molarMass: calcMolarMass(formula), canBeSolution };
+    }
+
+    const REACTIONS_DB = [
+      {
+        id: "comb_ch4", category: "combustion", categoryLabel: "Combustion",
+        description: "Combustion complète du méthane",
+        completionHint: "La combustion complète d'un hydrocarbure dans le dioxygène (O2) produit toujours du dioxyde de carbone (CO2) et de l'eau (H2O).",
+        reactants: [sp("CH4", "méthane", 1), sp("O2", "dioxygène", 2)],
+        products: [sp("CO2", "dioxyde de carbone", 1), sp("H2O", "eau", 2)]
+      },
+      {
+        id: "comb_c2h6", category: "combustion", categoryLabel: "Combustion",
+        description: "Combustion complète de l'éthane",
+        completionHint: "La combustion complète d'un hydrocarbure dans O2 forme CO2 et H2O.",
+        reactants: [sp("C2H6", "éthane", 2), sp("O2", "dioxygène", 7)],
+        products: [sp("CO2", "dioxyde de carbone", 4), sp("H2O", "eau", 6)]
+      },
+      {
+        id: "comb_c3h8", category: "combustion", categoryLabel: "Combustion",
+        description: "Combustion complète du propane",
+        completionHint: "La combustion complète d'un hydrocarbure dans O2 forme CO2 et H2O.",
+        reactants: [sp("C3H8", "propane", 1), sp("O2", "dioxygène", 5)],
+        products: [sp("CO2", "dioxyde de carbone", 3), sp("H2O", "eau", 4)]
+      },
+      {
+        id: "comb_c4h10", category: "combustion", categoryLabel: "Combustion",
+        description: "Combustion complète du butane",
+        completionHint: "La combustion complète d'un hydrocarbure dans O2 forme CO2 et H2O.",
+        reactants: [sp("C4H10", "butane", 2), sp("O2", "dioxygène", 13)],
+        products: [sp("CO2", "dioxyde de carbone", 8), sp("H2O", "eau", 10)]
+      },
+      {
+        id: "comb_c2h4", category: "combustion", categoryLabel: "Combustion",
+        description: "Combustion complète de l'éthylène",
+        completionHint: "La combustion complète d'un hydrocarbure dans O2 forme CO2 et H2O.",
+        reactants: [sp("C2H4", "éthylène", 1), sp("O2", "dioxygène", 3)],
+        products: [sp("CO2", "dioxyde de carbone", 2), sp("H2O", "eau", 2)]
+      },
+      {
+        id: "comb_c2h2", category: "combustion", categoryLabel: "Combustion",
+        description: "Combustion complète de l'acétylène",
+        completionHint: "La combustion complète d'un hydrocarbure dans O2 forme CO2 et H2O.",
+        reactants: [sp("C2H2", "acétylène", 2), sp("O2", "dioxygène", 5)],
+        products: [sp("CO2", "dioxyde de carbone", 4), sp("H2O", "eau", 2)]
+      },
+      {
+        id: "comb_ch3oh", category: "combustion", categoryLabel: "Combustion",
+        description: "Combustion complète du méthanol",
+        completionHint: "La combustion complète d'un alcool dans O2 produit CO2 et H2O.",
+        reactants: [sp("CH3OH", "méthanol", 2), sp("O2", "dioxygène", 3)],
+        products: [sp("CO2", "dioxyde de carbone", 2), sp("H2O", "eau", 4)]
+      },
+      {
+        id: "comb_c2h5oh", category: "combustion", categoryLabel: "Combustion",
+        description: "Combustion complète de l'éthanol",
+        completionHint: "La combustion complète d'un alcool dans O2 produit CO2 et H2O.",
+        reactants: [sp("C2H5OH", "éthanol", 1), sp("O2", "dioxygène", 3)],
+        products: [sp("CO2", "dioxyde de carbone", 2), sp("H2O", "eau", 3)]
+      },
+      {
+        id: "comb_c6h12o6", category: "combustion", categoryLabel: "Combustion",
+        description: "Combustion complète du glucose",
+        completionHint: "La combustion complète du glucose dans O2 produit CO2 et H2O.",
+        reactants: [sp("C6H12O6", "glucose", 1), sp("O2", "dioxygène", 6)],
+        products: [sp("CO2", "dioxyde de carbone", 6), sp("H2O", "eau", 6)]
+      },
+      {
+        id: "comb_c5h12", category: "combustion", categoryLabel: "Combustion",
+        description: "Combustion complète du pentane",
+        completionHint: "La combustion complète d'un hydrocarbure dans O2 forme CO2 et H2O.",
+        reactants: [sp("C5H12", "pentane", 1), sp("O2", "dioxygène", 8)],
+        products: [sp("CO2", "dioxyde de carbone", 5), sp("H2O", "eau", 6)]
+      },
+      {
+        id: "neut_hcl_naoh", category: "neutralisation", categoryLabel: "Neutralisation acidobasique",
+        description: "Neutralisation de l'acide chlorhydrique par l'hydroxyde de sodium",
+        completionHint: "Acide + Base → Sel + Eau (H2O). Le cation Na+ s'associe à l'anion Cl- pour former NaCl.",
+        reactants: [sp("HCl", "acide chlorhydrique", 1, true), sp("NaOH", "hydroxyde de sodium", 1, true)],
+        products: [sp("NaCl", "chlorure de sodium", 1, true), sp("H2O", "eau", 1)]
+      },
+      {
+        id: "neut_hno3_koh", category: "neutralisation", categoryLabel: "Neutralisation acidobasique",
+        description: "Neutralisation de l'acide nitrique par l'hydroxyde de potassium",
+        completionHint: "Acide + Base → Sel + Eau (H2O). Le cation K+ et l'anion NO3- forment KNO3.",
+        reactants: [sp("HNO3", "acide nitrique", 1, true), sp("KOH", "hydroxyde de potassium", 1, true)],
+        products: [sp("KNO3", "nitrate de potassium", 1, true), sp("H2O", "eau", 1)]
+      },
+      {
+        id: "neut_h2so4_naoh", category: "neutralisation", categoryLabel: "Neutralisation acidobasique",
+        description: "Neutralisation de l'acide sulfurique par l'hydroxyde de sodium",
+        completionHint: "Acide + Base → Sel + Eau (H2O). Deux ions Na+ équilibrent l'ion sulfate SO4(2-) dans Na2SO4.",
+        reactants: [sp("H2SO4", "acide sulfurique", 1, true), sp("NaOH", "hydroxyde de sodium", 2, true)],
+        products: [sp("Na2SO4", "sulfate de sodium", 1, true), sp("H2O", "eau", 2)]
+      },
+      {
+        id: "neut_hcl_caoh2", category: "neutralisation", categoryLabel: "Neutralisation acidobasique",
+        description: "Neutralisation de l'acide chlorhydrique par l'hydroxyde de calcium",
+        completionHint: "Acide + Base → Sel + Eau (H2O). L'ion Ca2+ s'associe à deux ions Cl- pour former CaCl2.",
+        reactants: [sp("HCl", "acide chlorhydrique", 2, true), sp("Ca(OH)2", "hydroxyde de calcium", 1, true)],
+        products: [sp("CaCl2", "chlorure de calcium", 1, true), sp("H2O", "eau", 2)]
+      },
+      {
+        id: "neut_hno3_caoh2", category: "neutralisation", categoryLabel: "Neutralisation acidobasique",
+        description: "Neutralisation de l'acide nitrique par l'hydroxyde de calcium",
+        completionHint: "Acide + Base → Sel + Eau (H2O). Le sel formé est le nitrate de calcium Ca(NO3)2.",
+        reactants: [sp("HNO3", "acide nitrique", 2, true), sp("Ca(OH)2", "hydroxyde de calcium", 1, true)],
+        products: [sp("Ca(NO3)2", "nitrate de calcium", 1, true), sp("H2O", "eau", 2)]
+      },
+      {
+        id: "neut_h3po4_naoh", category: "neutralisation", categoryLabel: "Neutralisation acidobasique",
+        description: "Neutralisation de l'acide phosphorique par l'hydroxyde de sodium",
+        completionHint: "Acide + Base → Sel + Eau (H2O). Trois ions Na+ équilibrent l'ion phosphate PO4(3-) dans Na3PO4.",
+        reactants: [sp("H3PO4", "acide phosphorique", 1, true), sp("NaOH", "hydroxyde de sodium", 3, true)],
+        products: [sp("Na3PO4", "phosphate de sodium", 1, true), sp("H2O", "eau", 3)]
+      },
+      {
+        id: "neut_h2so4_koh", category: "neutralisation", categoryLabel: "Neutralisation acidobasique",
+        description: "Neutralisation de l'acide sulfurique par l'hydroxyde de potassium",
+        completionHint: "Acide + Base → Sel + Eau (H2O). Le sel formé est le sulfate de potassium K2SO4.",
+        reactants: [sp("H2SO4", "acide sulfurique", 1, true), sp("KOH", "hydroxyde de potassium", 2, true)],
+        products: [sp("K2SO4", "sulfate de potassium", 1, true), sp("H2O", "eau", 2)]
+      },
+      {
+        id: "neut_hbr_lioh", category: "neutralisation", categoryLabel: "Neutralisation acidobasique",
+        description: "Neutralisation de l'acide bromhydrique par l'hydroxyde de lithium",
+        completionHint: "Acide + Base → Sel + Eau (H2O). Le sel formé est le bromure de lithium LiBr.",
+        reactants: [sp("HBr", "acide bromhydrique", 1, true), sp("LiOH", "hydroxyde de lithium", 1, true)],
+        products: [sp("LiBr", "bromure de lithium", 1, true), sp("H2O", "eau", 1)]
+      },
+      {
+        id: "neut_hcl_mgoh2", category: "neutralisation", categoryLabel: "Neutralisation acidobasique",
+        description: "Neutralisation de l'acide chlorhydrique par l'hydroxyde de magnésium",
+        completionHint: "Acide + Base → Sel + Eau (H2O). Le sel formé est le chlorure de magnésium MgCl2.",
+        reactants: [sp("HCl", "acide chlorhydrique", 2, true), sp("Mg(OH)2", "hydroxyde de magnésium", 1)],
+        products: [sp("MgCl2", "chlorure de magnésium", 1, true), sp("H2O", "eau", 2)]
+      },
+      {
+        id: "neut_h3po4_caoh2", category: "neutralisation", categoryLabel: "Neutralisation acidobasique",
+        description: "Neutralisation de l'acide phosphorique par l'hydroxyde de calcium",
+        completionHint: "Acide + Base → Sel + Eau (H2O). Le sel formé est le phosphate de calcium Ca3(PO4)2.",
+        reactants: [sp("H3PO4", "acide phosphorique", 2, true), sp("Ca(OH)2", "hydroxyde de calcium", 3)],
+        products: [sp("Ca3(PO4)2", "phosphate de calcium", 1), sp("H2O", "eau", 6)]
+      },
+      {
+        id: "gen_hab", category: "generale", categoryLabel: "Synthèse",
+        description: "Synthèse de l'ammoniac (procédé Haber)",
+        completionHint: "Synthèse directe à partir du diazote et du dihydrogène.",
+        reactants: [sp("N2", "diazote", 1), sp("H2", "dihydrogène", 3)],
+        products: [sp("NH3", "ammoniac", 2)]
+      },
+      {
+        id: "gen_fe2o3", category: "generale", categoryLabel: "Oxydation",
+        description: "Formation de l'oxyde de fer(III)",
+        completionHint: "Oxydation du fer métallique par le dioxygène.",
+        reactants: [sp("Fe", "fer", 4), sp("O2", "dioxygène", 3)],
+        products: [sp("Fe2O3", "oxyde de fer(III)", 2)]
+      },
+      {
+        id: "gen_al_hcl", category: "generale", categoryLabel: "Déplacement simple",
+        description: "Réaction de l'aluminium avec l'acide chlorhydrique",
+        completionHint: "Le métal déplace l'hydrogène de l'acide pour former AlCl3 et H2.",
+        reactants: [sp("Al", "aluminium", 2), sp("HCl", "acide chlorhydrique", 6, true)],
+        products: [sp("AlCl3", "chlorure d'aluminium", 2, true), sp("H2", "dihydrogène", 3)]
+      },
+      {
+        id: "gen_zn_hcl", category: "generale", categoryLabel: "Déplacement simple",
+        description: "Réaction du zinc avec l'acide chlorhydrique",
+        completionHint: "Le zinc réagit avec HCl pour produire ZnCl2 et H2.",
+        reactants: [sp("Zn", "zinc", 1), sp("HCl", "acide chlorhydrique", 2, true)],
+        products: [sp("ZnCl2", "chlorure de zinc", 1, true), sp("H2", "dihydrogène", 1)]
+      },
+      {
+        id: "gen_kclo3", category: "generale", categoryLabel: "Décomposition",
+        description: "Décomposition thermique du chlorate de potassium",
+        completionHint: "Le chlorate de potassium se décompose en KCl et O2.",
+        reactants: [sp("KClO3", "chlorate de potassium", 2)],
+        products: [sp("KCl", "chlorure de potassium", 2), sp("O2", "dioxygène", 3)]
+      },
+      {
+        id: "gen_caco3", category: "generale", categoryLabel: "Décomposition",
+        description: "Calcination du carbonate de calcium",
+        completionHint: "Le carbonate de calcium se décompose en CaO et CO2.",
+        reactants: [sp("CaCO3", "carbonate de calcium", 1)],
+        products: [sp("CaO", "oxyde de calcium", 1), sp("CO2", "dioxyde de carbone", 1)]
+      },
+      {
+        id: "gen_agno3_nacl", category: "generale", categoryLabel: "Précipitation",
+        description: "Précipitation du chlorure d'argent",
+        completionHint: "Double déplacement entre AgNO3 et NaCl.",
+        reactants: [sp("AgNO3", "nitrate d'argent", 1, true), sp("NaCl", "chlorure de sodium", 1, true)],
+        products: [sp("AgCl", "chlorure d'argent", 1), sp("NaNO3", "nitrate de sodium", 1, true)]
+      },
+      {
+        id: "gen_bacl2_na2so4", category: "generale", categoryLabel: "Précipitation",
+        description: "Précipitation du sulfate de baryum",
+        completionHint: "Double déplacement entre BaCl2 et Na2SO4.",
+        reactants: [sp("BaCl2", "chlorure de baryum", 1, true), sp("Na2SO4", "sulfate de sodium", 1, true)],
+        products: [sp("BaSO4", "sulfate de baryum", 1), sp("NaCl", "chlorure de sodium", 2, true)]
+      },
+      {
+        id: "gen_cu_agno3", category: "generale", categoryLabel: "Déplacement simple",
+        description: "Réaction du cuivre avec le nitrate d'argent",
+        completionHint: "Le cuivre déplace l'argent en solution aqueuse.",
+        reactants: [sp("Cu", "cuivre", 1), sp("AgNO3", "nitrate d'argent", 2, true)],
+        products: [sp("Cu(NO3)2", "nitrate de cuivre(II)", 1, true), sp("Ag", "argent", 2)]
+      },
+      {
+        id: "gen_mg_o2", category: "generale", categoryLabel: "Synthèse",
+        description: "Combustion du magnésium dans le dioxygène",
+        completionHint: "Formation de l'oxyde de magnésium MgO.",
+        reactants: [sp("Mg", "magnésium", 2), sp("O2", "dioxygène", 1)],
+        products: [sp("MgO", "oxyde de magnésium", 2)]
+      }
+    ];
+
+    /* =========================================================================
+       2. UTILITAIRES DE FORMATAGE, PARSING CHIMIQUE & CALCULS
+       ========================================================================= */
+
+    function fmtNum(val, decimals = 2) {
+      if (val === null || val === undefined || isNaN(val)) return "";
+      const factor = Math.pow(10, decimals);
+      const rounded = Math.round((val + Number.EPSILON) * factor) / factor;
+      return rounded.toFixed(decimals).replace(/\.?0+$/, "").replace(".", ",");
+    }
+
+    function formatFormulaHTML(formula) {
+      return String(formula).replace(/([A-Za-z\)])(\d+)/g, "$1<sub>$2</sub>");
+    }
+
+    function normalizeFormulaInput(str) {
+      return String(str || "").trim().replace(/\s+/g, "");
+    }
+
+    function parseFormulaAtoms(formula) {
+      const clean = normalizeFormulaInput(formula);
+      const stack = [{}];
+      let i = 0;
+      while (i < clean.length) {
+        const ch = clean[i];
+        if (ch === "(" || ch === "[") {
+          stack.push({});
+          i++;
+        } else if (ch === ")" || ch === "]") {
+          i++;
+          let numStr = "";
+          while (i < clean.length && /\d/.test(clean[i])) {
+            numStr += clean[i++];
+          }
+          const mult = numStr ? parseInt(numStr, 10) : 1;
+          const group = stack.pop() || {};
+          const top = stack[stack.length - 1];
+          for (const [el, cnt] of Object.entries(group)) {
+            top[el] = (top[el] || 0) + cnt * mult;
+          }
+        } else if (/[A-Z]/.test(ch)) {
+          let sym = ch;
+          i++;
+          while (i < clean.length && /[a-z]/.test(clean[i])) {
+            sym += clean[i++];
+          }
+          let numStr = "";
+          while (i < clean.length && /\d/.test(clean[i])) {
+            numStr += clean[i++];
+          }
+          const cnt = numStr ? parseInt(numStr, 10) : 1;
+          const top = stack[stack.length - 1];
+          top[sym] = (top[sym] || 0) + cnt;
+        } else {
+          i++;
+        }
+      }
+      return stack[0];
+    }
+
+    function parseUserNumber(str) {
+      if (str === null || str === undefined) return NaN;
+      const normalized = String(str).trim().replace(/\s+/g, "").replace(",", ".");
+      if (!normalized) return NaN;
+      return parseFloat(normalized);
+    }
+
+    function isWithinTolerance(userVal, expectedVal, relTol = 0.025) {
+      if (isNaN(userVal) || isNaN(expectedVal)) return false;
+      const diff = Math.abs(userVal - expectedVal);
+      const absFloor = Math.max(0.015, Math.abs(expectedVal) * relTol);
+      return diff <= absFloor;
+    }
+
+    function randChoice(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    /* =========================================================================
+       3. ÉTAT GLOBAL DE L'APPLICATION & PERSISTANCE AUTOMATIQUE (LOCAL / GITHUB PAGES)
+       ========================================================================= */
+
+    const STORAGE_KEY = "exerciseur_stoechiometrie_session_v2";
+
+    const state = {
+      exerciseCount: 0,
+      solvedCount: 0,
+      streakCount: 0,
+      currentProblem: null,
+      currentSolved: false,
+      equationCompleted: true,
+      scaffoldingVisible: false,
+      unlockedStep: 1,
+      activeMethodTab: 1,
+      history: [],
+      historyIndex: -1
+    };
+
+    function collectCurrentInputs() {
+      const prob = state.currentProblem;
+      if (!prob) return {};
+      return {
+        coeffsR: prob.reaction.reactants.map((_, i) => document.getElementById(`coeff-r-${i}`)?.value || ""),
+        coeffsP: prob.reaction.products.map((_, i) => document.getElementById(`coeff-p-${i}`)?.value || ""),
+        prodFormulas: prob.reaction.products.map((_, i) => document.getElementById(`prod-formula-${i}`)?.value || ""),
+        targets: prob.targets.map((_, i) => document.getElementById(`target-input-${i}`)?.value || ""),
+        stoichTable: prob.allSpecies.map((_, i) => ({
+          mol: document.getElementById(`st-mol-${i}`)?.value || "",
+          mm: document.getElementById(`st-mm-${i}`)?.value || "",
+          mass: document.getElementById(`st-mass-${i}`)?.value || ""
+        }))
+      };
+    }
+
+    function syncCurrentToHistory() {
+      if (!state.currentProblem || state.historyIndex < 0 || state.historyIndex >= state.history.length) return;
+      state.history[state.historyIndex] = {
+        problem: state.currentProblem,
+        solved: state.currentSolved,
+        equationCompleted: state.equationCompleted,
+        scaffoldingVisible: state.scaffoldingVisible,
+        unlockedStep: state.unlockedStep,
+        activeMethodTab: state.activeMethodTab,
+        inputs: collectCurrentInputs()
+      };
+    }
+
+    function updateHistoryNavUI() {
+      const prevBtn = document.getElementById("btn-prev-history");
+      const nextBtn = document.getElementById("btn-next-history");
+      const numEl = document.getElementById("problem-number");
+      if (prevBtn) prevBtn.disabled = state.historyIndex <= 0;
+      if (nextBtn) nextBtn.disabled = state.historyIndex >= state.history.length - 1;
+      if (numEl) {
+        numEl.textContent = `Exercice #${state.historyIndex + 1} / ${Math.max(1, state.history.length)}`;
+      }
+    }
+
+    /**
+     * Sauvegarde l'état complet (options, historique des exercices, statistiques)
+     * dans localStorage, sessionStorage, window.name et cookie.
+     */
+    function saveSessionState() {
+      try {
+        if (!state.currentProblem) return;
+        syncCurrentToHistory();
+
+        const payload = {
+          savedAt: Date.now(),
+          options: getOptionsFromUI(),
+          exerciseCount: state.exerciseCount,
+          solvedCount: state.solvedCount,
+          streakCount: state.streakCount,
+          historyIndex: state.historyIndex,
+          history: state.history
+        };
+        const serialized = JSON.stringify(payload);
+
+        try {
+          window.name = `${STORAGE_KEY}:${serialized}`;
+        } catch (e) {}
+        try {
+          sessionStorage.setItem(STORAGE_KEY, serialized);
+        } catch (e) {}
+        try {
+          localStorage.setItem(STORAGE_KEY, serialized);
+        } catch (e) {}
+        try {
+          document.cookie = `${STORAGE_KEY}=${encodeURIComponent(serialized)}; path=/; max-age=2592000; SameSite=Lax`;
+        } catch (e) {}
+      } catch (err) {
+        console.warn("Impossible de sauvegarder la session :", err);
+      }
+    }
+
+    /**
+     * Charge l'état sauvegardé depuis localStorage, sessionStorage, window.name ou cookie
+     */
+    function loadSessionState() {
+      try {
+        let raw = null;
+
+        // 1. Vérifier d'abord window.name (idéal pour Google Sites après rafraîchissement)
+        try {
+          if (typeof window.name === "string" && window.name.startsWith(`${STORAGE_KEY}:`)) {
+            raw = window.name.slice(STORAGE_KEY.length + 1);
+          }
+        } catch (e) {}
+
+        // 2. Sinon vérifier sessionStorage puis localStorage
+        if (!raw) {
+          try {
+            raw = sessionStorage.getItem(STORAGE_KEY);
+          } catch (e) {}
+        }
+        if (!raw) {
+          try {
+            raw = localStorage.getItem(STORAGE_KEY);
+          } catch (e) {}
+        }
+
+        // 3. Sinon vérifier le cookie
+        if (!raw && document.cookie) {
+          const match = document.cookie
+            .split("; ")
+            .find(row => row.startsWith(`${STORAGE_KEY}=`));
+          if (match) {
+            raw = decodeURIComponent(match.split("=")[1]);
+          }
+        }
+
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.options) return null;
+        // Compatibilité avec le format à historique ou ancien format
+        if (Array.isArray(parsed.history) && parsed.history.length > 0) {
+          return parsed;
+        }
+        if (parsed.currentProblem) {
+          return {
+            ...parsed,
+            historyIndex: 0,
+            history: [{
+              problem: parsed.currentProblem,
+              solved: !!parsed.currentSolved,
+              equationCompleted: parsed.equationCompleted !== undefined ? !!parsed.equationCompleted : true,
+              scaffoldingVisible: !!parsed.scaffoldingVisible,
+              unlockedStep: parsed.unlockedStep || 1,
+              activeMethodTab: parsed.activeMethodTab || 1,
+              inputs: parsed.inputs || {}
+            }]
+          };
+        }
+        return null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    /**
+     * Affiche un exercice précis depuis state.history[index]
+     */
+    function loadHistoryEntry(index) {
+      if (index < 0 || index >= state.history.length) return;
+      // Sauvegarder d'abord l'exercice que l'élève quitte
+      if (state.currentProblem && state.historyIndex >= 0 && state.historyIndex !== index) {
+        syncCurrentToHistory();
+      }
+
+      state.historyIndex = index;
+      const entry = state.history[index];
+      state.currentProblem = entry.problem;
+      state.currentSolved = !!entry.solved;
+      state.equationCompleted = entry.equationCompleted !== undefined ? !!entry.equationCompleted : !entry.problem.options.completeEq;
+      state.scaffoldingVisible = !!entry.scaffoldingVisible;
+      state.unlockedStep = entry.unlockedStep || 1;
+      state.activeMethodTab = entry.activeMethodTab || 1;
+
+      renderProblemUI();
+      updateHistoryNavUI();
+
+      // Réinjecter les saisies dans les champs de l'équation et des réponses
+      const inputs = entry.inputs || {};
+      (inputs.coeffsR || []).forEach((val, i) => {
+        const el = document.getElementById(`coeff-r-${i}`);
+        if (el) el.value = val;
+      });
+      (inputs.coeffsP || []).forEach((val, i) => {
+        const el = document.getElementById(`coeff-p-${i}`);
+        if (el) el.value = val;
+      });
+      (inputs.prodFormulas || []).forEach((val, i) => {
+        const el = document.getElementById(`prod-formula-${i}`);
+        if (el) el.value = val;
+      });
+      (inputs.targets || []).forEach((val, i) => {
+        const el = document.getElementById(`target-input-${i}`);
+        if (el) el.value = val;
+      });
+
+      // Si l'exercice était déjà réussi, afficher un rappel visuel
+      if (state.currentSolved) {
+        const fb = document.getElementById("feedback-banner");
+        fb.className = "rounded-xl p-4 text-sm font-medium border bg-emerald-50 border-emerald-300 text-emerald-900 animate-fade-in";
+        fb.innerHTML = `<p class="font-bold">✅ Exercice déjà réussi dans cette session.</p>`;
+        fb.classList.remove("hidden");
+      }
+
+      // Restaurer les paliers d'aide ouverts le cas échéant
+      if (state.scaffoldingVisible) {
+        openScaffoldingAtStep(state.unlockedStep);
+        (inputs.stoichTable || []).forEach((rowVals, i) => {
+          const molEl = document.getElementById(`st-mol-${i}`);
+          const mmEl = document.getElementById(`st-mm-${i}`);
+          const massEl = document.getElementById(`st-mass-${i}`);
+          if (molEl && rowVals.mol !== undefined) molEl.value = rowVals.mol;
+          if (mmEl && rowVals.mm !== undefined) mmEl.value = rowVals.mm;
+          if (massEl && rowVals.mass !== undefined) massEl.value = rowVals.mass;
+        });
+        if (state.activeMethodTab === 2) {
+          document.getElementById("tab-method-recipe")?.click();
+        }
+      }
+
+      saveSessionState();
+    }
+
+    /**
+     * Restaure l'interface complète en priorité depuis les données sauvegardées
+     */
+    function restoreSession(saved) {
+      const opts = saved.options;
+      document.getElementById("opt-complete-eq").checked = !!opts.completeEq;
+      document.getElementById("opt-balance-eq").checked = !!opts.balanceEq;
+      document.getElementById("opt-ratio-mol").checked = !!opts.ratioMol;
+      document.getElementById("opt-ratio-mass").checked = !!opts.ratioMass;
+      document.getElementById("opt-ratio-mixed").checked = !!opts.ratioMixed;
+      document.getElementById("opt-sol-given").checked = !!opts.solGiven;
+      document.getElementById("opt-sol-target").checked = !!opts.solTarget;
+      document.getElementById("opt-multi-unknown").checked = !!opts.multiUnknown;
+
+      state.history = saved.history || [];
+      state.exerciseCount = saved.exerciseCount || state.history.length;
+      state.solvedCount = saved.solvedCount || 0;
+      state.streakCount = saved.streakCount || 0;
+
+      document.getElementById("stat-solved").textContent = state.solvedCount;
+      document.getElementById("stat-streak").textContent = state.streakCount;
+
+      updateDifficultyIndicator();
+
+      const targetIndex = (saved.historyIndex >= 0 && saved.historyIndex < state.history.length)
+        ? saved.historyIndex
+        : state.history.length - 1;
+      state.historyIndex = -1; // Évite d'écraser l'entrée avant son chargement
+      loadHistoryEntry(targetIndex);
+
+      // Afficher une confirmation discrète
+      const toast = document.getElementById("session-restored-toast");
+      if (toast) {
+        toast.classList.remove("hidden");
+        setTimeout(() => toast.classList.add("hidden"), 7000);
+      }
+    }
+
+    /**
+     * Réinitialise les statistiques (réussis, série) et vide l'historique des exercices
+     */
+    function resetSessionAndHistory() {
+      state.solvedCount = 0;
+      state.streakCount = 0;
+      state.exerciseCount = 0;
+      state.history = [];
+      state.historyIndex = -1;
+      state.currentProblem = null;
+
+      document.getElementById("stat-solved").textContent = "0";
+      document.getElementById("stat-streak").textContent = "0";
+      document.getElementById("session-restored-toast")?.classList.add("hidden");
+
+      try {
+        window.name = "";
+      } catch (e) {}
+      try {
+        sessionStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      document.cookie = `${STORAGE_KEY}=; path=/; max-age=0; SameSite=Lax`;
+
+      generateNewProblem();
+    }
+
+    const PRESETS = {
+      debutant: {
+        completeEq: false,
+        balanceEq: false,
+        ratioMol: true,
+        ratioMass: false,
+        ratioMixed: false,
+        solGiven: false,
+        solTarget: false,
+        multiUnknown: false
+      },
+      intermediaire: {
+        completeEq: false,
+        balanceEq: true,
+        ratioMol: true,
+        ratioMass: true,
+        ratioMixed: false,
+        solGiven: false,
+        solTarget: false,
+        multiUnknown: false
+      },
+      avance: {
+        completeEq: true,
+        balanceEq: true,
+        ratioMol: false,
+        ratioMass: true,
+        ratioMixed: true,
+        solGiven: true,
+        solTarget: false,
+        multiUnknown: false
+      },
+      expert: {
+        completeEq: true,
+        balanceEq: true,
+        ratioMol: false,
+        ratioMass: false,
+        ratioMixed: true,
+        solGiven: true,
+        solTarget: true,
+        multiUnknown: true
+      }
+    };
+
+    /* =========================================================================
+       4. GESTION DES PARAMÈTRES & INDICATEUR DE DIFFICULTÉ BIDIRECTIONNEL
+       ========================================================================= */
+
+    function getOptionsFromUI() {
+      return {
+        completeEq: document.getElementById("opt-complete-eq").checked,
+        balanceEq: document.getElementById("opt-balance-eq").checked,
+        ratioMol: document.getElementById("opt-ratio-mol").checked,
+        ratioMass: document.getElementById("opt-ratio-mass").checked,
+        ratioMixed: document.getElementById("opt-ratio-mixed").checked,
+        solGiven: document.getElementById("opt-sol-given").checked,
+        solTarget: document.getElementById("opt-sol-target").checked,
+        multiUnknown: document.getElementById("opt-multi-unknown").checked
+      };
+    }
+
+    function applyPreset(presetKey) {
+      const cfg = PRESETS[presetKey];
+      if (!cfg) return;
+      document.getElementById("opt-complete-eq").checked = cfg.completeEq;
+      document.getElementById("opt-balance-eq").checked = cfg.balanceEq;
+      document.getElementById("opt-ratio-mol").checked = cfg.ratioMol;
+      document.getElementById("opt-ratio-mass").checked = cfg.ratioMass;
+      document.getElementById("opt-ratio-mixed").checked = cfg.ratioMixed;
+      document.getElementById("opt-sol-given").checked = cfg.solGiven;
+      document.getElementById("opt-sol-target").checked = cfg.solTarget;
+      document.getElementById("opt-multi-unknown").checked = cfg.multiUnknown;
+      updateDifficultyIndicator(presetKey);
+      generateNewProblem();
+    }
+
+    function updateDifficultyIndicator(forcedPreset = null) {
+      const opts = getOptionsFromUI();
+
+      // Garantir qu'au moins un type de rapport est coché
+      if (!opts.ratioMol && !opts.ratioMass && !opts.ratioMixed) {
+        document.getElementById("opt-ratio-mol").checked = true;
+        opts.ratioMol = true;
+      }
+
+      // Calcul du score de complexité (0 à 100)
+      let score = 10;
+      if (opts.completeEq) score += 18;
+      if (opts.balanceEq) score += 15;
+      if (opts.ratioMass) score += 10;
+      if (opts.ratioMixed) score += 15;
+      if (opts.solGiven) score += 14;
+      if (opts.solTarget) score += 16;
+      if (opts.multiUnknown) score += 12;
+      score = Math.min(100, Math.max(10, score));
+
+      // Détecter si la combinaison actuelle correspond exactement à un préréglage
+      let matchedPreset = forcedPreset;
+      if (!matchedPreset) {
+        for (const [key, preset] of Object.entries(PRESETS)) {
+          const isMatch = Object.keys(preset).every(k => preset[k] === opts[k]);
+          if (isMatch) {
+            matchedPreset = key;
+            break;
+          }
+        }
+      }
+
+      // Mise à jour visuelle de la jauge
+      const bar = document.getElementById("difficulty-bar");
+      const badge = document.getElementById("difficulty-badge");
+      const scoreLabel = document.getElementById("difficulty-score-label");
+
+      bar.style.width = `${score}%`;
+      scoreLabel.textContent = `${score} / 100`;
+
+      let labelText = "Personnalisé";
+      let colorClasses = "bg-teal-100 text-teal-800";
+      let barColor = "bg-teal-600";
+
+      if (score <= 25) {
+        labelText = matchedPreset === "debutant" ? "Débutant" : "Débutant (Perso)";
+        colorClasses = "bg-emerald-100 text-emerald-800";
+        barColor = "bg-emerald-500";
+      } else if (score <= 50) {
+        labelText = matchedPreset === "intermediaire" ? "Intermédiaire" : "Intermédiaire (Perso)";
+        colorClasses = "bg-teal-100 text-teal-800";
+        barColor = "bg-teal-600";
+      } else if (score <= 78) {
+        labelText = matchedPreset === "avance" ? "Avancé" : "Avancé (Perso)";
+        colorClasses = "bg-amber-100 text-amber-800";
+        barColor = "bg-amber-500";
+      } else {
+        labelText = matchedPreset === "expert" ? "Expert" : "Expert (Perso)";
+        colorClasses = "bg-rose-100 text-rose-800";
+        barColor = "bg-rose-600";
+      }
+
+      badge.textContent = labelText;
+      badge.className = `text-xs font-bold px-2.5 py-1 rounded-full ${colorClasses}`;
+      bar.className = `h-full ${barColor} rounded-full transition-all duration-300`;
+
+      // Mettre à jour l'état visuel des boutons de préréglages
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        const isCurrent = btn.dataset.preset === matchedPreset;
+        if (isCurrent) {
+          btn.className = "preset-btn text-xs font-semibold py-2 px-2.5 rounded-lg border border-teal-600 bg-teal-600 text-white transition";
+        } else {
+          btn.className = "preset-btn text-xs font-semibold py-2 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition";
+        }
+      });
+    }
+
+    /* =========================================================================
+       5. GÉNÉRATION D'UN NOUVEL EXERCICE ALÉATOIRE
+       ========================================================================= */
+
+    function generateNewProblem() {
+      const opts = getOptionsFromUI();
+
+      // 1. Filtrer la banque de réactions selon les contraintes actives
+      let eligibleReactions = REACTIONS_DB.slice();
+      if (opts.completeEq) {
+        eligibleReactions = eligibleReactions.filter(
+          r => r.category === "combustion" || r.category === "neutralisation"
+        );
+      }
+      if (opts.solGiven || opts.solTarget) {
+        const withSol = eligibleReactions.filter(r =>
+          [...r.reactants, ...r.products].some(sp => sp.canBeSolution)
+        );
+        if (withSol.length > 0) eligibleReactions = withSol;
+      }
+
+      // Éviter de répéter immédiatement la même réaction
+      if (eligibleReactions.length > 1 && state.currentProblem) {
+        eligibleReactions = eligibleReactions.filter(r => r.id !== state.currentProblem.reaction.id);
+      }
+
+      const reaction = randChoice(eligibleReactions);
+      const allSpecies = [
+        ...reaction.reactants.map(r => ({ ...r, side: "reactant" })),
+        ...reaction.products.map(p => ({ ...p, side: "product" }))
+      ];
+
+      // 2. Choisir l'espèce donnée et l'/les espèce(s) inconnue(s)
+      let givenCandidates = allSpecies.map((_, i) => i);
+      if (opts.solGiven) {
+        const solIndices = givenCandidates.filter(i => allSpecies[i].canBeSolution);
+        if (solIndices.length > 0) givenCandidates = solIndices;
+      }
+
+      let targetCandidatesFirst = allSpecies.map((_, i) => i);
+      if (opts.solTarget) {
+        const solIndices = targetCandidatesFirst.filter(i => allSpecies[i].canBeSolution);
+        if (solIndices.length > 0) targetCandidatesFirst = solIndices;
+      }
+
+      // S'assurer que la donnée et la cible #1 peuvent être deux espèces distinctes
+      let givenIdx = randChoice(givenCandidates);
+      let validFirstTargets = targetCandidatesFirst.filter(i => i !== givenIdx);
+      if (validFirstTargets.length === 0) {
+        givenIdx = allSpecies.findIndex((_, i) => i !== targetCandidatesFirst[0]);
+        validFirstTargets = targetCandidatesFirst.filter(i => i !== givenIdx);
+      }
+
+      const firstTargetIdx = randChoice(validFirstTargets);
+      const targetIndices = [firstTargetIdx];
+
+      if (opts.multiUnknown && allSpecies.length >= 3) {
+        const remaining = allSpecies
+          .map((_, i) => i)
+          .filter(i => i !== givenIdx && i !== firstTargetIdx);
+        if (remaining.length > 0) {
+          targetIndices.push(randChoice(remaining));
+        }
+      }
+
+      // 3. Déterminer les unités (mol/mol·L⁻¹ vs g/g·L⁻¹) selon le rapport choisi
+      const enabledRatios = [];
+      if (opts.ratioMol) enabledRatios.push("nn");
+      if (opts.ratioMass) enabledRatios.push("mm");
+      if (opts.ratioMixed) enabledRatios.push("mixed");
+      const chosenRatioMode = randChoice(enabledRatios);
+
+      // Déterminer le domaine (moles "n" ou masse "m") de la donnée et de la/des cible(s)
+      let givenDomain = "n"; // "n" | "m"
+      let targetDomain = "n"; // "n" | "m"
+      let activeRatioCode = "n/n"; // "n/n" | "m/m" | "m/n" | "n/m"
+
+      if (chosenRatioMode === "nn") {
+        givenDomain = "n";
+        targetDomain = "n";
+        activeRatioCode = "n/n";
+      } else if (chosenRatioMode === "mm") {
+        givenDomain = "m";
+        targetDomain = "m";
+        activeRatioCode = "m/m";
+      } else {
+        // Mélange moles et masses : m/n (donnée en masse, cible en moles) ou n/m (donnée en moles, cible en masse)
+        if (Math.random() < 0.5) {
+          givenDomain = "m";
+          targetDomain = "n";
+          activeRatioCode = "m/n";
+        } else {
+          givenDomain = "n";
+          targetDomain = "m";
+          activeRatioCode = "n/m";
+        }
+      }
+
+      // Facteur de recettes aléatoire k (entre 0.15 et 3.50, arrondi proprement)
+      const kRecipe = Math.round((0.15 + Math.random() * 2.85) * 20) / 20;
+
+      const givenSpecies = allSpecies[givenIdx];
+      const nGivenExact = kRecipe * givenSpecies.coeff;
+
+      let givenData = {
+        speciesIdx: givenIdx,
+        species: givenSpecies,
+        domain: givenDomain, // "n" ou "m"
+        isSolution: false,
+        nMoles: nGivenExact,
+        massGrams: nGivenExact * givenSpecies.molarMass,
+        concValue: null,
+        concUnit: givenDomain === "m" ? "g/L" : "mol/L",
+        volML: null,
+        volL: null,
+        displayText: ""
+      };
+
+      if (opts.solGiven && givenSpecies.canBeSolution) {
+        const volML = randChoice([25, 40, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500]);
+        const volL = volML / 1000;
+        givenData.isSolution = true;
+        givenData.volML = volML;
+        givenData.volL = volL;
+
+        if (givenDomain === "n") {
+          // Concentration molaire en mol/L
+          const concMolL = Math.round((0.1 + Math.random() * 2.4) * 20) / 20;
+          const nFromSol = concMolL * volL;
+          givenData.concValue = concMolL;
+          givenData.concUnit = "mol/L";
+          givenData.nMoles = nFromSol;
+          givenData.massGrams = nFromSol * givenSpecies.molarMass;
+          givenData.displayText = `<strong>${fmtNum(volML, 0)} mL</strong> d'une solution de <strong>${givenSpecies.name}</strong> (${formatFormulaHTML(givenSpecies.formula)}) de concentration molaire <strong>${fmtNum(concMolL, 2)} mol/L</strong>`;
+        } else {
+          // Concentration massique en g/L
+          const concGL = Math.round((2.0 + Math.random() * 48.0) * 10) / 10;
+          const mFromSol = concGL * volL;
+          givenData.concValue = concGL;
+          givenData.concUnit = "g/L";
+          givenData.massGrams = mFromSol;
+          givenData.nMoles = mFromSol / givenSpecies.molarMass;
+          givenData.displayText = `<strong>${fmtNum(volML, 0)} mL</strong> d'une solution de <strong>${givenSpecies.name}</strong> (${formatFormulaHTML(givenSpecies.formula)}) de concentration massique <strong>${fmtNum(concGL, 2)} g/L</strong>`;
+        }
+      } else {
+        if (givenDomain === "n") {
+          const nClean = Math.max(0.05, Math.round(nGivenExact * 100) / 100);
+          givenData.nMoles = nClean;
+          givenData.massGrams = nClean * givenSpecies.molarMass;
+          givenData.displayText = `<strong>${fmtNum(nClean, 2)} mol</strong> de <strong>${givenSpecies.name}</strong> (${formatFormulaHTML(givenSpecies.formula)})`;
+        } else {
+          const mClean = Math.max(0.5, Math.round(nGivenExact * givenSpecies.molarMass * 10) / 10);
+          givenData.massGrams = mClean;
+          givenData.nMoles = mClean / givenSpecies.molarMass;
+          givenData.displayText = `<strong>${fmtNum(mClean, 1)} g</strong> de <strong>${givenSpecies.name}</strong> (${formatFormulaHTML(givenSpecies.formula)})`;
+        }
+      }
+
+      // Recalculer le facteur k réel à partir de nMoles de la donnée
+      const actualK = givenData.nMoles / givenSpecies.coeff;
+
+      // 4. Construire les cibles (inconnues) en respectant strictement targetDomain ("n" ou "m")
+      const targets = targetIndices.map((tIdx, i) => {
+        const sp = allSpecies[tIdx];
+        const nTarget = actualK * sp.coeff;
+        const mTarget = nTarget * sp.molarMass;
+
+        const wantConcentration = (i === 0 && opts.solTarget && sp.canBeSolution);
+
+        if (wantConcentration) {
+          const volML = randChoice([50, 100, 150, 200, 250, 500]);
+          const volL = volML / 1000;
+          if (targetDomain === "m") {
+            const expectedConcGL = mTarget / volL;
+            return {
+              speciesIdx: tIdx,
+              species: sp,
+              domain: "m",
+              isConcentration: true,
+              unit: "g/L",
+              volML,
+              volL,
+              nMoles: nTarget,
+              massGrams: mTarget,
+              expectedValue: expectedConcGL,
+              questionLabel: `la concentration massique (en g/L) de ${sp.name} (${formatFormulaHTML(sp.formula)}) dans un volume de ${fmtNum(volML, 0)} mL`
+            };
+          } else {
+            const expectedConcMolL = nTarget / volL;
+            return {
+              speciesIdx: tIdx,
+              species: sp,
+              domain: "n",
+              isConcentration: true,
+              unit: "mol/L",
+              volML,
+              volL,
+              nMoles: nTarget,
+              massGrams: mTarget,
+              expectedValue: expectedConcMolL,
+              questionLabel: `la concentration molaire (en mol/L) de ${sp.name} (${formatFormulaHTML(sp.formula)}) dans un volume de ${fmtNum(volML, 0)} mL`
+            };
+          }
+        } else if (targetDomain === "m") {
+          return {
+            speciesIdx: tIdx,
+            species: sp,
+            domain: "m",
+            isConcentration: false,
+            unit: "g",
+            nMoles: nTarget,
+            massGrams: mTarget,
+            expectedValue: mTarget,
+            questionLabel: `la masse (en g) de ${sp.name} (${formatFormulaHTML(sp.formula)})`
+          };
+        } else {
+          return {
+            speciesIdx: tIdx,
+            species: sp,
+            domain: "n",
+            isConcentration: false,
+            unit: "mol",
+            nMoles: nTarget,
+            massGrams: mTarget,
+            expectedValue: nTarget,
+            questionLabel: `la quantité de matière (en mol) de ${sp.name} (${formatFormulaHTML(sp.formula)})`
+          };
+        }
+      });
+
+      // 5. Enregistrer le problème courant et l'ajouter à l'historique
+      if (state.currentProblem && state.historyIndex >= 0) {
+        syncCurrentToHistory();
+      }
+
+      state.exerciseCount += 1;
+      state.currentSolved = false;
+      state.equationCompleted = !opts.completeEq;
+      state.scaffoldingVisible = false;
+      state.unlockedStep = 1;
+      state.activeMethodTab = 1;
+      state.currentProblem = {
+        reaction,
+        allSpecies,
+        options: opts,
+        ratioMode: chosenRatioMode,
+        activeRatioCode,
+        givenDomain,
+        targetDomain,
+        given: givenData,
+        targets,
+        kRecipe: actualK
+      };
+
+      state.history.push({
+        problem: state.currentProblem,
+        solved: false,
+        equationCompleted: state.equationCompleted,
+        scaffoldingVisible: false,
+        unlockedStep: 1,
+        activeMethodTab: 1,
+        inputs: {}
+      });
+      state.historyIndex = state.history.length - 1;
+
+      renderProblemUI();
+      updateHistoryNavUI();
+      saveSessionState();
+    }
+
+    /* =========================================================================
+       6. RENDU DE L'INTERFACE DE L'EXERCICE
+       ========================================================================= */
+
+    function updateMolarMassesVisibility() {
+      const prob = state.currentProblem;
+      if (!prob) return;
+      const box = document.getElementById("molar-masses-box");
+      const titleEl = document.getElementById("molar-masses-title");
+      const mmContainer = document.getElementById("problem-molar-masses");
+
+      if (prob.options.completeEq && !state.equationCompleted) {
+        box.className = "flex items-center gap-2 text-xs text-amber-800 bg-amber-50/80 border border-amber-200 px-3.5 py-2.5 rounded-xl";
+        titleEl.className = "font-semibold text-amber-900 flex items-center gap-1.5";
+        titleEl.innerHTML = `<span>🔒 Masses molaires utiles masquées :</span>`;
+        mmContainer.innerHTML = `<span class="text-amber-800">complétez et validez d'abord les formules des produits de l'équation chimique.</span>`;
+      } else {
+        box.className = "flex flex-wrap items-center gap-2 text-xs text-slate-600 bg-teal-50/60 border border-teal-100 px-3.5 py-2.5 rounded-xl";
+        titleEl.className = "font-semibold text-teal-800";
+        titleEl.textContent = "Masses molaires utiles :";
+        mmContainer.innerHTML = prob.allSpecies.map(sp =>
+          `<span class="bg-white px-2 py-0.5 rounded border border-teal-200/80 font-mono text-[11px]">M(${formatFormulaHTML(sp.formula)}) = ${fmtNum(sp.molarMass, 2)} g/mol</span>`
+        ).join("");
+      }
+    }
+
+    function renderProblemUI() {
+      const prob = state.currentProblem;
+      if (!prob) return;
+
+      // Badges & Numéro
+      document.getElementById("problem-number").textContent = `Exercice #${state.historyIndex + 1} / ${Math.max(1, state.history.length)}`;
+      document.getElementById("problem-category-badge").textContent = prob.reaction.categoryLabel;
+
+      const ratioDescriptions = {
+        "n/n": "Rapport n/n (moles ↔ moles)",
+        "m/m": "Rapport m/m (masses ↔ masses)",
+        "m/n": "Rapport m/n (masse → moles)",
+        "n/m": "Rapport n/m (moles → masse)"
+      };
+      let typeText = ratioDescriptions[prob.activeRatioCode] || prob.activeRatioCode;
+      if (prob.options.solGiven || prob.options.solTarget) typeText += " • Solutions";
+      document.getElementById("problem-type-badge").textContent = typeText;
+
+      // Énoncé textuel naturel avec rappel explicite du rapport actif
+      const introVerb = prob.reaction.category === "combustion"
+        ? `Lors de la <strong>${prob.reaction.description.toLowerCase()}</strong>, on fait réagir`
+        : `On considère la réaction suivante : <strong>${prob.reaction.description.toLowerCase()}</strong>. Si l'on dispose de`;
+
+      const targetPhrases = prob.targets.map(t => t.questionLabel);
+      const questionText = targetPhrases.length === 1
+        ? `Quelle est <strong>${targetPhrases[0]}</strong> ?`
+        : `Déterminez : <ul class="list-disc list-inside mt-1.5 space-y-1 text-base"><li><strong>${targetPhrases[0]}</strong></li><li><strong>${targetPhrases[1]}</strong></li></ul>`;
+
+      document.getElementById("problem-statement").innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-2 border-b border-slate-200/80">
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-100/80 px-2.5 py-0.5 rounded-md">
+            Type de calcul : Rapport ${prob.activeRatioCode}
+          </span>
+          <span class="text-xs text-slate-500">
+            Donnée : <strong>${prob.given.isSolution ? prob.given.concUnit : (prob.given.domain === "m" ? "g" : "mol")}</strong> → Demandé : <strong>${prob.targets[0].unit}</strong>
+          </span>
+        </div>
+        <p>${introVerb} ${prob.given.displayText}.</p>
+        <p class="mt-2.5 text-slate-900">${questionText}</p>
+      `;
+
+      // Masses molaires des espèces impliquées (masquées si complétion d'équation active)
+      updateMolarMassesVisibility();
+
+      // Instruction de l'étape 1 (Équation)
+      const hintEl = document.getElementById("eq-instruction-hint");
+      const helperEl = document.getElementById("formula-input-helper");
+      if (prob.options.completeEq && prob.options.balanceEq) {
+        hintEl.textContent = "Complétez les produits manquants ET balancez l'équation";
+        helperEl.classList.remove("hidden");
+      } else if (prob.options.completeEq) {
+        hintEl.textContent = "Complétez les formules des produits manquants";
+        helperEl.classList.remove("hidden");
+      } else if (prob.options.balanceEq) {
+        hintEl.textContent = "Entrez les coefficients entiers pour balancer l'équation";
+        helperEl.classList.add("hidden");
+      } else {
+        hintEl.textContent = "Équation chimique balancée fournie";
+        helperEl.classList.add("hidden");
+      }
+
+      // Espace de travail de l'équation chimique
+      renderEquationWorkspace();
+
+      // Champs des réponses finales
+      const ansContainer = document.getElementById("answers-workspace");
+      ansContainer.innerHTML = prob.targets.map((t, idx) => `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <label for="target-input-${idx}" class="block text-xs font-semibold text-slate-600">
+            Inconnue ${prob.targets.length > 1 ? `#${idx + 1}` : ""} : ${formatFormulaHTML(t.species.formula)}
+            ${t.isConcentration ? `(dans ${fmtNum(t.volML, 0)} mL)` : ""}
+            <span class="text-teal-700 font-bold ml-1">[${t.unit}]</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              inputmode="decimal"
+              id="target-input-${idx}"
+              placeholder="Ex. 12,45"
+              class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl font-mono text-base font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+            />
+            <span class="px-3 py-2.5 bg-slate-200/80 text-slate-800 font-mono text-sm font-bold rounded-xl shrink-0">
+              ${t.unit}
+            </span>
+          </div>
+        </div>
+      `).join("");
+
+      // Réinitialiser les rétroactions et le panneau d'aide
+      const fb = document.getElementById("feedback-banner");
+      fb.classList.add("hidden");
+      fb.innerHTML = "";
+      document.getElementById("scaffolding-container").classList.add("hidden");
+      document.getElementById("btn-hint-label").textContent = "Besoin d'un indice / Aide pas-à-pas";
+
+      // Sauvegarder automatiquement chaque frappe dans les champs de l'exercice
+      document.querySelectorAll("#equation-workspace input, #answers-workspace input").forEach(inp => {
+        inp.addEventListener("input", saveSessionState);
+      });
+    }
+
+    function renderEquationWorkspace() {
+      const prob = state.currentProblem;
+      const ws = document.getElementById("equation-workspace");
+      const parts = [];
+
+      // Réactifs
+      prob.reaction.reactants.forEach((r, idx) => {
+        if (idx > 0) {
+          parts.push(`<span class="text-slate-400 font-bold">+</span>`);
+        }
+        const coeffHTML = prob.options.balanceEq
+          ? `<input type="number" min="1" max="50" id="coeff-r-${idx}" aria-label="Coefficient de ${r.formula}" placeholder="?" class="w-12 sm:w-14 h-10 text-center font-mono font-bold text-base bg-white border-2 border-slate-300 rounded-lg focus:outline-none focus:border-teal-600 text-teal-800" />`
+          : `<span class="font-mono text-teal-700 font-bold">${r.coeff > 1 ? r.coeff : ""}</span>`;
+
+        parts.push(`
+          <div class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 shadow-2xs">
+            ${coeffHTML}
+            <span class="chem-formula">${formatFormulaHTML(r.formula)}</span>
+          </div>
+        `);
+      });
+
+      // Flèche de réaction
+      parts.push(`<span class="text-teal-600 font-extrabold text-2xl px-1">→</span>`);
+
+      // Produits
+      prob.reaction.products.forEach((p, idx) => {
+        if (idx > 0) {
+          parts.push(`<span class="text-slate-400 font-bold">+</span>`);
+        }
+        const coeffHTML = prob.options.balanceEq
+          ? `<input type="number" min="1" max="50" id="coeff-p-${idx}" aria-label="Coefficient du produit ${idx + 1}" placeholder="?" class="w-12 sm:w-14 h-10 text-center font-mono font-bold text-base bg-white border-2 border-slate-300 rounded-lg focus:outline-none focus:border-teal-600 text-teal-800" />`
+          : `<span class="font-mono text-teal-700 font-bold">${p.coeff > 1 ? p.coeff : ""}</span>`;
+
+        const formulaHTML = prob.options.completeEq
+          ? `<input type="text" id="prod-formula-${idx}" aria-label="Formule du produit ${idx + 1}" placeholder="Formule ?" class="w-24 sm:w-28 h-10 px-2 text-center font-mono font-semibold text-sm sm:text-base bg-amber-50/60 border-2 border-amber-300 rounded-lg focus:outline-none focus:border-teal-600 text-slate-900" />`
+          : `<span class="chem-formula">${formatFormulaHTML(p.formula)}</span>`;
+
+        parts.push(`
+          <div class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 shadow-2xs">
+            ${coeffHTML}
+            ${formulaHTML}
+          </div>
+        `);
+      });
+
+      ws.innerHTML = parts.join("");
+    }
+
+    /* =========================================================================
+       7. VALIDATION DE L'ÉQUATION, DU BALANCEMENT ET DES RÉPONSES
+       ========================================================================= */
+
+    /**
+     * Vérifie les formules des produits entrés par l'élève (tolère l'ordre des produits)
+     * Retourne { isValid, mapping: [indexProduitRéel pour chaque champ], details }
+     */
+    function validateEquationProducts() {
+      const prob = state.currentProblem;
+      const expectedProducts = prob.reaction.products;
+
+      if (!prob.options.completeEq) {
+        return {
+          isValid: true,
+          mapping: expectedProducts.map((_, i) => i),
+          enteredFormulas: expectedProducts.map(p => p.formula)
+        };
+      }
+
+      const entered = expectedProducts.map((_, idx) => {
+        const el = document.getElementById(`prod-formula-${idx}`);
+        return el ? normalizeFormulaInput(el.value) : "";
+      });
+
+      // Associer chaque formule saisie à un produit attendu (insensible à l'ordre)
+      const usedExpected = new Set();
+      const mapping = new Array(expectedProducts.length).fill(-1);
+
+      entered.forEach((rawStr, inputIdx) => {
+        const matchIdx = expectedProducts.findIndex((exp, expIdx) => {
+          if (usedExpected.has(expIdx)) return false;
+          return normalizeFormulaInput(exp.formula).toLowerCase() === rawStr.toLowerCase();
+        });
+        if (matchIdx !== -1) {
+          usedExpected.add(matchIdx);
+          mapping[inputIdx] = matchIdx;
+        }
+      });
+
+      const isValid = mapping.every(m => m !== -1);
+      return { isValid, mapping, enteredFormulas: entered };
+    }
+
+    /**
+     * Vérifie les coefficients stœchiométriques entrés par l'élève
+     */
+    function validateBalancing(productMapping) {
+      const prob = state.currentProblem;
+      if (!prob.options.balanceEq) {
+        return { isValid: true, isMultiple: false, userCoeffsR: prob.reaction.reactants.map(r => r.coeff), userCoeffsP: prob.reaction.products.map(p => p.coeff) };
+      }
+
+      const userCoeffsR = prob.reaction.reactants.map((_, idx) => {
+        const val = parseInt(document.getElementById(`coeff-r-${idx}`)?.value, 10);
+        return isNaN(val) || val <= 0 ? 0 : val;
+      });
+
+      const userCoeffsP = prob.reaction.products.map((_, idx) => {
+        const val = parseInt(document.getElementById(`coeff-p-${idx}`)?.value, 10);
+        return isNaN(val) || val <= 0 ? 0 : val;
+      });
+
+      if (userCoeffsR.includes(0) || userCoeffsP.includes(0)) {
+        return { isValid: false, isMultiple: false, missing: true, userCoeffsR, userCoeffsP };
+      }
+
+      // Vérifier le ratio par rapport aux coefficients exacts (en tenant compte d'un éventuel échange d'ordre des produits)
+      const ratio = userCoeffsR[0] / prob.reaction.reactants[0].coeff;
+      const reactantsMatch = userCoeffsR.every((c, i) => Math.abs(c / prob.reaction.reactants[i].coeff - ratio) < 1e-6);
+
+      const productsMatch = userCoeffsP.every((c, i) => {
+        const mappedIdx = productMapping[i] !== -1 ? productMapping[i] : i;
+        return Math.abs(c / prob.reaction.products[mappedIdx].coeff - ratio) < 1e-6;
+      });
+
+      if (reactantsMatch && productsMatch) {
+        const isSmallestIntegers = Math.abs(ratio - 1) < 1e-6;
+        return {
+          isValid: isSmallestIntegers,
+          isMultiple: !isSmallestIntegers,
+          userCoeffsR,
+          userCoeffsP
+        };
+      }
+
+      return { isValid: false, isMultiple: false, userCoeffsR, userCoeffsP };
+    }
+
+    function checkStudentSubmission() {
+      const prob = state.currentProblem;
+      const fb = document.getElementById("feedback-banner");
+      fb.classList.remove("hidden");
+
+      // 1. Vérifier complétion d'équation
+      const prodCheck = validateEquationProducts();
+      if (!prodCheck.isValid) {
+        fb.className = "rounded-xl p-4 text-sm font-medium border bg-rose-50 border-rose-200 text-rose-800 animate-fade-in";
+        fb.innerHTML = `
+          <p class="font-bold">⚠️ L'équation chimique n'est pas encore complète ou comporte une erreur de formule.</p>
+          <p class="mt-1 text-xs">Vérifiez les formules des produits formés, ou ouvrez le guide pas-à-pas pour obtenir un indice sur cette réaction.</p>
+        `;
+        openScaffoldingAtStep(1);
+        return;
+      }
+
+      // Les produits sont valides : déverrouiller les masses molaires si elles étaient masquées
+      if (prob.options.completeEq && !state.equationCompleted) {
+        state.equationCompleted = true;
+        updateMolarMassesVisibility();
+      }
+
+      // 2. Vérifier balancement
+      const balCheck = validateBalancing(prodCheck.mapping);
+      if (!balCheck.isValid) {
+        fb.className = "rounded-xl p-4 text-sm font-medium border bg-amber-50 border-amber-200 text-amber-900 animate-fade-in";
+        if (balCheck.isMultiple) {
+          fb.innerHTML = `
+            <p class="font-bold">⚖️ Vos proportions sont justes, mais utilisez les plus petits entiers possibles !</p>
+            <p class="mt-1 text-xs">Divisez tous vos coefficients par leur plus grand diviseur commun pour obtenir l'équation balancée standard.</p>
+          `;
+        } else {
+          fb.innerHTML = `
+            <p class="font-bold">⚖️ L'équation chimique n'est pas correctement balancée.</p>
+            <p class="mt-1 text-xs">Consultez le bilan des atomes ci-dessous pour repérer quel élément n'est pas équilibré.</p>
+          `;
+        }
+        openScaffoldingAtStep(prob.options.completeEq ? 2 : 2);
+        return;
+      }
+
+      // 3. Vérifier les valeurs numériques des inconnues
+      let allTargetsValid = true;
+      const targetResults = prob.targets.map((t, idx) => {
+        const inputEl = document.getElementById(`target-input-${idx}`);
+        const userVal = parseUserNumber(inputEl.value);
+        const ok = isWithinTolerance(userVal, t.expectedValue, 0.025);
+        if (!ok) {
+          allTargetsValid = false;
+          inputEl.classList.remove("border-slate-300", "border-emerald-500");
+          inputEl.classList.add("border-rose-500", "bg-rose-50/40");
+        } else {
+          inputEl.classList.remove("border-slate-300", "border-rose-500", "bg-rose-50/40");
+          inputEl.classList.add("border-emerald-500", "bg-emerald-50/40");
+        }
+        return { target: t, userVal, ok };
+      });
+
+      if (allTargetsValid) {
+        fb.className = "rounded-xl p-4 text-sm font-medium border bg-emerald-50 border-emerald-300 text-emerald-900 animate-fade-in";
+        const summaryList = targetResults.map(r =>
+          `<li><strong>${formatFormulaHTML(r.target.species.formula)}</strong> : ${fmtNum(r.target.expectedValue, 2)} ${r.target.unit}</li>`
+        ).join("");
+        fb.innerHTML = `
+          <div class="flex items-start gap-3">
+            <span class="text-xl">🎉</span>
+            <div>
+              <p class="font-bold text-base">Excellent travail ! Toutes vos réponses sont exactes.</p>
+              <ul class="list-disc list-inside mt-1 text-xs space-y-0.5">${summaryList}</ul>
+            </div>
+          </div>
+        `;
+
+        if (!state.currentSolved) {
+          state.currentSolved = true;
+          state.solvedCount += 1;
+          state.streakCount += 1;
+          document.getElementById("stat-solved").textContent = state.solvedCount;
+          document.getElementById("stat-streak").textContent = state.streakCount;
+        }
+        saveSessionState();
+      } else {
+        state.streakCount = 0;
+        document.getElementById("stat-streak").textContent = "0";
+        fb.className = "rounded-xl p-4 text-sm font-medium border bg-rose-50 border-rose-200 text-rose-800 animate-fade-in";
+        fb.innerHTML = `
+          <p class="font-bold">❌ L'équation est bien balancée, mais le calcul final comporte une erreur.</p>
+          <p class="mt-1 text-xs">Utilisez le tableau de stœchiométrie (« 1 recette ») ci-dessous pour vérifier vos masses molaires et vos rapports.</p>
+        `;
+        openScaffoldingAtStep(3);
+        saveSessionState();
+      }
+    }
+
+    /* =========================================================================
+       8. SYSTÈME D'AIDE PAS-À-PAS (PALIERS 1 À 4)
+       ========================================================================= */
+
+    function requestStepByStepHint() {
+      const prob = state.currentProblem;
+      if (!state.scaffoldingVisible) {
+        // Déterminer le premier palier pertinent selon les options cochées
+        let initialStep = 3;
+        if (prob.options.completeEq) initialStep = 1;
+        else if (prob.options.balanceEq) initialStep = 2;
+        openScaffoldingAtStep(initialStep);
+      } else {
+        // Débloquer le palier suivant
+        const nextStep = Math.min(4, state.unlockedStep + 1);
+        openScaffoldingAtStep(nextStep);
+      }
+    }
+
+    function openScaffoldingAtStep(targetStep) {
+      const prob = state.currentProblem;
+      state.scaffoldingVisible = true;
+      state.unlockedStep = Math.max(state.unlockedStep, targetStep);
+
+      const container = document.getElementById("scaffolding-container");
+      container.classList.remove("hidden");
+      document.getElementById("btn-hint-label").textContent =
+        state.unlockedStep < 4 ? "Débloquer l'étape suivante de l'aide" : "Aide complète affichée";
+
+      // Gestion de l'affichage progressif des paliers
+      const s1Card = document.getElementById("step-1-card");
+      const s2Card = document.getElementById("step-2-card");
+      const s3Card = document.getElementById("step-3-card");
+      const s4Card = document.getElementById("step-4-card");
+
+      // Palier 1 : seulement si completeEq est actif
+      if (prob.options.completeEq && state.unlockedStep >= 1) {
+        s1Card.classList.remove("hidden");
+        renderStep1Completion();
+      } else {
+        s1Card.classList.add("hidden");
+      }
+
+      // Palier 2 : seulement si balanceEq est actif et unlockedStep >= 2
+      if (prob.options.balanceEq && state.unlockedStep >= 2) {
+        s2Card.classList.remove("hidden");
+        renderStep2AtomBalance();
+      } else {
+        s2Card.classList.add("hidden");
+      }
+
+      // Palier 3 : Tableau de stœchiométrie (unlockedStep >= 3)
+      if (state.unlockedStep >= 3) {
+        s3Card.classList.remove("hidden");
+        renderStep3StoichTable();
+      } else {
+        s3Card.classList.add("hidden");
+      }
+
+      // Palier 4 : Résolution finale (unlockedStep >= 4)
+      if (state.unlockedStep >= 4) {
+        s4Card.classList.remove("hidden");
+        renderStep4Resolution();
+      } else {
+        s4Card.classList.add("hidden");
+      }
+
+      document.getElementById("hint-step-indicator").textContent = `Palier ${state.unlockedStep} / 4`;
+      container.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      saveSessionState();
+    }
+
+    /* --- PALIER 1 : Complétion de l'équation --- */
+    function renderStep1Completion() {
+      const prob = state.currentProblem;
+      const prodCheck = validateEquationProducts();
+      const statusEl = document.getElementById("step-1-status");
+      const contentEl = document.getElementById("step-1-content");
+
+      const expectedListHTML = prob.reaction.products
+        .map(p => `<strong>${formatFormulaHTML(p.formula)}</strong> (${p.name})`)
+        .join(" et ");
+
+      if (prodCheck.isValid) {
+        if (prob.options.completeEq && !state.equationCompleted) {
+          state.equationCompleted = true;
+          updateMolarMassesVisibility();
+        }
+        statusEl.className = "text-xs font-bold text-emerald-600";
+        statusEl.textContent = "✓ Produits corrects";
+        contentEl.innerHTML = `
+          <p class="text-emerald-800 bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+            Bravo ! Vous avez correctement identifié les produits : ${expectedListHTML}. Les masses molaires utiles sont maintenant affichées plus haut.
+          </p>
+        `;
+      } else {
+        statusEl.className = "text-xs font-bold text-amber-600";
+        statusEl.textContent = "En cours";
+        contentEl.innerHTML = `
+          <p class="bg-indigo-50/70 p-3 rounded-xl border border-indigo-100 text-slate-800">
+            <strong>Règle chimique :</strong> ${prob.reaction.completionHint}
+          </p>
+          <p class="text-xs text-slate-600">
+            Les produits attendus ici sont : ${expectedListHTML}.
+            <button type="button" id="btn-autofill-products" class="ml-2 underline font-semibold text-indigo-700 hover:text-indigo-900">
+              Inscrire ces formules dans l'équation
+            </button>
+          </p>
+        `;
+        document.getElementById("btn-autofill-products")?.addEventListener("click", () => {
+          prob.reaction.products.forEach((p, i) => {
+            const inp = document.getElementById(`prod-formula-${i}`);
+            if (inp) inp.value = p.formula;
+          });
+          state.equationCompleted = true;
+          updateMolarMassesVisibility();
+          renderStep1Completion();
+        });
+      }
+    }
+
+    /* --- PALIER 2 : Bilan des atomes (Réactifs vs Produits) --- */
+    function renderStep2AtomBalance() {
+      const prob = state.currentProblem;
+      const prodCheck = validateEquationProducts();
+
+      // Calculer les atomes du côté des réactifs selon les coefficients saisis
+      const reactantAtoms = {};
+      prob.reaction.reactants.forEach((r, idx) => {
+        const coeffInput = document.getElementById(`coeff-r-${idx}`);
+        const c = coeffInput && parseInt(coeffInput.value, 10) > 0 ? parseInt(coeffInput.value, 10) : 1;
+        const parsed = parseFormulaAtoms(r.formula);
+        for (const [el, count] of Object.entries(parsed)) {
+          reactantAtoms[el] = (reactantAtoms[el] || 0) + count * c;
+        }
+      });
+
+      // Calculer les atomes du côté des produits
+      const productAtoms = {};
+      prob.reaction.products.forEach((p, idx) => {
+        const coeffInput = document.getElementById(`coeff-p-${idx}`);
+        const c = coeffInput && parseInt(coeffInput.value, 10) > 0 ? parseInt(coeffInput.value, 10) : 1;
+        // Utiliser la formule saisie si completeEq est actif et non vide, sinon la formule attendue
+        let formulaToParse = p.formula;
+        if (prob.options.completeEq) {
+          const fInp = document.getElementById(`prod-formula-${idx}`);
+          if (fInp && normalizeFormulaInput(fInp.value)) {
+            formulaToParse = normalizeFormulaInput(fInp.value);
+          }
+        }
+        const parsed = parseFormulaAtoms(formulaToParse);
+        for (const [el, count] of Object.entries(parsed)) {
+          productAtoms[el] = (productAtoms[el] || 0) + count * c;
+        }
+      });
+
+      const allElements = Array.from(new Set([...Object.keys(reactantAtoms), ...Object.keys(productAtoms)]));
+      const tbody = document.getElementById("atom-balance-tbody");
+      let allBalanced = true;
+
+      tbody.innerHTML = allElements.map(el => {
+        const left = reactantAtoms[el] || 0;
+        const right = productAtoms[el] || 0;
+        const isEq = left === right && left > 0;
+        if (!isEq) allBalanced = false;
+
+        return `
+          <tr class="${isEq ? "bg-emerald-50/40" : "bg-rose-50/40"}">
+            <td class="py-2 px-4 font-bold text-slate-800">${el} <span class="text-xs font-normal text-slate-500">(${ELEMENT_NAMES[el] || el})</span></td>
+            <td class="py-2 px-4 text-center font-mono font-semibold">${left}</td>
+            <td class="py-2 px-4 text-center font-mono font-semibold">${right}</td>
+            <td class="py-2 px-4 text-center font-bold ${isEq ? "text-emerald-600" : "text-rose-600"}">
+              ${isEq ? "✓ Équilibré" : "✗ Déséquilibré"}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      const fbEl = document.getElementById("step-2-feedback");
+      if (allBalanced && prodCheck.isValid) {
+        fbEl.className = "text-xs font-semibold text-emerald-700";
+        fbEl.textContent = "✓ Tous les éléments sont équilibrés des deux côtés de la flèche !";
+      } else {
+        fbEl.className = "text-xs font-medium text-slate-600";
+        fbEl.textContent = "Conseil : commencez par équilibrer les atomes autres que H et O, puis terminez par l'hydrogène (H) et l'oxygène (O).";
+      }
+    }
+
+    /* --- PALIER 3 : Tableau de stœchiométrie (« 1 recette ») --- */
+    function renderStep3StoichTable() {
+      const prob = state.currentProblem;
+      const species = prob.allSpecies;
+      const table = document.getElementById("stoich-table");
+
+      // Rangée 1 : Formules chimiques
+      const row1 = `
+        <thead class="bg-slate-800 text-white">
+          <tr>
+            <th class="py-2.5 px-3 text-left text-xs font-semibold uppercase tracking-wider border-r border-slate-700 w-44">
+              Substance
+            </th>
+            ${species.map(sp => `
+              <th class="py-2.5 px-3 text-center font-bold text-sm border-r border-slate-700 last:border-r-0">
+                ${sp.coeff > 1 ? `<span class="text-teal-300 font-mono mr-0.5">${sp.coeff}</span>` : ""}${formatFormulaHTML(sp.formula)}
+                <span class="block text-[10px] font-normal text-slate-300">${sp.side === "reactant" ? "Réactif" : "Produit"}</span>
+              </th>
+            `).join("")}
+          </tr>
+        </thead>
+      `;
+
+      // Rangées 2, 3 et 4 interactives
+      const row2 = `
+        <tr class="bg-white">
+          <td class="py-2.5 px-3 font-semibold text-xs text-slate-700 bg-slate-50 border-r border-b border-slate-200">
+            Nombre de moles<br><span class="text-[11px] font-normal text-slate-500">n pour 1 recette (mol)</span>
+          </td>
+          ${species.map((_, i) => `
+            <td class="p-2 text-center border-r border-b border-slate-200 last:border-r-0">
+              <input type="text" inputmode="decimal" id="st-mol-${i}" placeholder="mol" class="w-20 px-2 py-1.5 text-center font-mono text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-teal-600" />
+            </td>
+          `).join("")}
+        </tr>
+      `;
+
+      const row3 = `
+        <tr class="bg-white">
+          <td class="py-2.5 px-3 font-semibold text-xs text-slate-700 bg-slate-50 border-r border-b border-slate-200">
+            Masse molaire<br><span class="text-[11px] font-normal text-slate-500">M (g/mol)</span>
+          </td>
+          ${species.map((_, i) => `
+            <td class="p-2 text-center border-r border-b border-slate-200 last:border-r-0">
+              <input type="text" inputmode="decimal" id="st-mm-${i}" placeholder="g/mol" class="w-24 px-2 py-1.5 text-center font-mono text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-teal-600" />
+            </td>
+          `).join("")}
+        </tr>
+      `;
+
+      const row4 = `
+        <tr class="bg-teal-50/40">
+          <td class="py-2.5 px-3 font-semibold text-xs text-teal-900 bg-teal-50 border-r border-slate-200">
+            Masse pour « 1 recette »<br><span class="text-[11px] font-normal text-teal-700">m = n × M (g)</span>
+          </td>
+          ${species.map((_, i) => `
+            <td class="p-2 text-center border-r border-slate-200 last:border-r-0">
+              <input type="text" inputmode="decimal" id="st-mass-${i}" placeholder="g" class="w-24 px-2 py-1.5 text-center font-mono text-xs sm:text-sm border border-teal-300 bg-white rounded-lg focus:outline-none focus:border-teal-600" />
+            </td>
+          `).join("")}
+        </tr>
+      `;
+
+      table.innerHTML = `${row1}<tbody>${row2}${row3}${row4}</tbody>`;
+      document.getElementById("step-3-feedback").textContent = "";
+
+      table.querySelectorAll("input").forEach(inp => {
+        inp.addEventListener("input", saveSessionState);
+      });
+    }
+
+    function checkStoichTableInputs() {
+      const prob = state.currentProblem;
+      let allOk = true;
+
+      prob.allSpecies.forEach((sp, i) => {
+        const molEl = document.getElementById(`st-mol-${i}`);
+        const mmEl = document.getElementById(`st-mm-${i}`);
+        const massEl = document.getElementById(`st-mass-${i}`);
+
+        const expectedMol = sp.coeff;
+        const expectedMM = sp.molarMass;
+        const expectedMass = sp.coeff * sp.molarMass;
+
+        const okMol = isWithinTolerance(parseUserNumber(molEl.value), expectedMol, 0.01);
+        const okMM = isWithinTolerance(parseUserNumber(mmEl.value), expectedMM, 0.015);
+        const okMass = isWithinTolerance(parseUserNumber(massEl.value), expectedMass, 0.02);
+
+        [
+          [molEl, okMol],
+          [mmEl, okMM],
+          [massEl, okMass]
+        ].forEach(([el, valid]) => {
+          if (valid) {
+            el.classList.remove("border-rose-400", "bg-rose-50");
+            el.classList.add("border-emerald-500", "bg-emerald-50");
+          } else {
+            allOk = false;
+            el.classList.remove("border-emerald-500", "bg-emerald-50");
+            el.classList.add("border-rose-400", "bg-rose-50");
+          }
+        });
+      });
+
+      const fb = document.getElementById("step-3-feedback");
+      if (allOk) {
+        fb.className = "text-xs font-bold text-emerald-700";
+        fb.textContent = "✓ Parfait ! Votre tableau de stœchiométrie pour « 1 recette » est entièrement exact.";
+      } else {
+        fb.className = "text-xs font-semibold text-rose-700";
+        fb.textContent = "Certaines cases sont inexactes (en rouge). Vérifiez que m = n × M pour chaque colonne.";
+      }
+    }
+
+    function autofillStoichTable() {
+      const prob = state.currentProblem;
+      prob.allSpecies.forEach((sp, i) => {
+        const molEl = document.getElementById(`st-mol-${i}`);
+        const mmEl = document.getElementById(`st-mm-${i}`);
+        const massEl = document.getElementById(`st-mass-${i}`);
+
+        molEl.value = sp.coeff;
+        mmEl.value = fmtNum(sp.molarMass, 2);
+        massEl.value = fmtNum(sp.coeff * sp.molarMass, 2);
+
+        [molEl, mmEl, massEl].forEach(el => {
+          el.classList.remove("border-rose-400", "bg-rose-50");
+          el.classList.add("border-emerald-500", "bg-emerald-50");
+        });
+      });
+      const fb = document.getElementById("step-3-feedback");
+      fb.className = "text-xs font-semibold text-teal-700";
+      fb.textContent = "Tableau complété avec les valeurs de référence pour 1 recette.";
+    }
+
+    /* --- PALIER 4 : Double méthode de résolution (Proportion vs Recettes k) --- */
+    function renderStep4Resolution() {
+      const prob = state.currentProblem;
+      const g = prob.given;
+      const gFormula = formatFormulaHTML(g.species.formula);
+      const gMassRecipe = g.species.coeff * g.species.molarMass;
+
+      // Étape préliminaire éventuelle : conversion C*V -> n ou m selon le domaine de la donnée
+      let prelimHTML = "";
+      if (g.isSolution) {
+        if (g.domain === "m") {
+          prelimHTML = `
+            <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 space-y-1">
+              <p class="font-bold text-sky-900 text-xs uppercase">Étape préliminaire : Calcul de la masse contenue dans la solution (C en g/L)</p>
+              <p class="font-mono text-xs sm:text-sm">
+                m(${gFormula}) = C × V = ${fmtNum(g.concValue, 2)} g/L × ${fmtNum(g.volL, 3)} L = <strong>${fmtNum(g.massGrams, 3)} g</strong>
+              </p>
+            </div>
+          `;
+        } else {
+          prelimHTML = `
+            <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 space-y-1">
+              <p class="font-bold text-sky-900 text-xs uppercase">Étape préliminaire : Calcul des moles contenues dans la solution (C en mol/L)</p>
+              <p class="font-mono text-xs sm:text-sm">
+                n(${gFormula}) = C × V = ${fmtNum(g.concValue, 2)} mol/L × ${fmtNum(g.volL, 3)} L = <strong>${fmtNum(g.nMoles, 4)} mol</strong>
+              </p>
+            </div>
+          `;
+        }
+      }
+
+      // === MÉTHODE 1 : PAR PROPORTION (RAPPORTS m/m, n/n, m/n ou n/m) ===
+      const m1Blocks = prob.targets.map((t, idx) => {
+        const tFormula = formatFormulaHTML(t.species.formula);
+        const tMassRecipe = t.species.coeff * t.species.molarMass;
+        let stepsHTML = "";
+
+        // Cas 1 : Rapport m/m (donnée en masse/concentration massique ET cible en masse/concentration massique)
+        if (g.domain === "m" && t.domain === "m") {
+          const finalConcLine = t.isConcentration
+            ? `<p>C(${tFormula}) = m(${tFormula}) ÷ V = ${fmtNum(t.massGrams, 3)} g ÷ ${fmtNum(t.volL, 3)} L = <strong class="text-emerald-700">${fmtNum(t.expectedValue, 2)} g/L</strong></p>`
+            : "";
+
+          stepsHTML = `
+            <p class="text-xs text-slate-600">Par rapport des masses (<strong>m/m</strong>) d'après le tableau de « 1 recette », <strong>${fmtNum(gMassRecipe, 2)} g</strong> de ${gFormula} correspondent à <strong>${fmtNum(tMassRecipe, 2)} g</strong> de ${tFormula} :</p>
+            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 font-mono text-xs sm:text-sm space-y-1">
+              <p>m(${tFormula}) / ${fmtNum(tMassRecipe, 2)} g = ${fmtNum(g.massGrams, 3)} g / ${fmtNum(gMassRecipe, 2)} g</p>
+              <p>m(${tFormula}) = (${fmtNum(g.massGrams, 3)} × ${fmtNum(tMassRecipe, 2)}) / ${fmtNum(gMassRecipe, 2)} = <strong class="${t.isConcentration ? "text-slate-900" : "text-emerald-700"}">${fmtNum(t.massGrams, 2)} g</strong></p>
+              ${finalConcLine}
+            </div>
+          `;
+        }
+        // Cas 2 : Rapport n/n (donnée en moles/concentration molaire ET cible en moles/concentration molaire)
+        else if (g.domain === "n" && t.domain === "n") {
+          const finalConcLine = t.isConcentration
+            ? `<p>C(${tFormula}) = n(${tFormula}) ÷ V = ${fmtNum(t.nMoles, 4)} mol ÷ ${fmtNum(t.volL, 3)} L = <strong class="text-emerald-700">${fmtNum(t.expectedValue, 2)} mol/L</strong></p>`
+            : "";
+
+          stepsHTML = `
+            <p class="text-xs text-slate-600">Par rapport des moles (<strong>n/n</strong>) selon les coefficients (${g.species.coeff} mol de ${gFormula} ↔ ${t.species.coeff} mol de ${tFormula}) :</p>
+            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 font-mono text-xs sm:text-sm space-y-1">
+              <p>n(${tFormula}) / ${t.species.coeff} mol = ${fmtNum(g.nMoles, 4)} mol / ${g.species.coeff} mol</p>
+              <p>n(${tFormula}) = ${fmtNum(g.nMoles, 4)} mol × (${t.species.coeff} / ${g.species.coeff}) = <strong class="${t.isConcentration ? "text-slate-900" : "text-emerald-700"}">${fmtNum(t.nMoles, 2)} mol</strong></p>
+              ${finalConcLine}
+            </div>
+          `;
+        }
+        // Cas 3 : Rapport mixte m/n (donnée en masse/g·L⁻¹ -> cible en moles/mol·L⁻¹)
+        else if (g.domain === "m" && t.domain === "n") {
+          const finalConcLine = t.isConcentration
+            ? `<p>3) Calculer la concentration molaire : C(${tFormula}) = ${fmtNum(t.nMoles, 4)} mol ÷ ${fmtNum(t.volL, 3)} L = <strong class="text-emerald-700">${fmtNum(t.expectedValue, 2)} mol/L</strong></p>`
+            : "";
+
+          stepsHTML = `
+            <p class="text-xs text-slate-600">Rapport mixte <strong>m/n</strong> (on peut utiliser directement le rapport ${fmtNum(gMassRecipe, 2)} g de ${gFormula} ↔ ${t.species.coeff} mol de ${tFormula}, ou passer par les moles) :</p>
+            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 font-mono text-xs sm:text-sm space-y-1.5">
+              <p>1) Convertir en moles : n(${gFormula}) = ${fmtNum(g.massGrams, 3)} g ÷ ${fmtNum(g.species.molarMass, 2)} g/mol = <strong>${fmtNum(g.nMoles, 4)} mol</strong></p>
+              <p>2) Rapport stœchiométrique : n(${tFormula}) = ${fmtNum(g.nMoles, 4)} mol × (${t.species.coeff} / ${g.species.coeff}) = <strong class="${t.isConcentration ? "text-slate-900" : "text-emerald-700"}">${fmtNum(t.nMoles, 2)} mol</strong></p>
+              ${finalConcLine}
+            </div>
+          `;
+        }
+        // Cas 4 : Rapport mixte n/m (donnée en moles/mol·L⁻¹ -> cible en masse/g·L⁻¹)
+        else {
+          const finalConcLine = t.isConcentration
+            ? `<p>3) Calculer la concentration massique : C(${tFormula}) = ${fmtNum(t.massGrams, 3)} g ÷ ${fmtNum(t.volL, 3)} L = <strong class="text-emerald-700">${fmtNum(t.expectedValue, 2)} g/L</strong></p>`
+            : "";
+
+          stepsHTML = `
+            <p class="text-xs text-slate-600">Rapport mixte <strong>n/m</strong> (on relie ${g.species.coeff} mol de ${gFormula} à ${fmtNum(tMassRecipe, 2)} g de ${tFormula}) :</p>
+            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 font-mono text-xs sm:text-sm space-y-1.5">
+              <p>1) Rapport stœchiométrique : n(${tFormula}) = ${fmtNum(g.nMoles, 4)} mol × (${t.species.coeff} / ${g.species.coeff}) = <strong>${fmtNum(t.nMoles, 4)} mol</strong></p>
+              <p>2) Convertir en masse : m(${tFormula}) = ${fmtNum(t.nMoles, 4)} mol × ${fmtNum(t.species.molarMass, 2)} g/mol = <strong class="${t.isConcentration ? "text-slate-900" : "text-emerald-700"}">${fmtNum(t.massGrams, 2)} g</strong></p>
+              ${finalConcLine}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="space-y-1.5">
+            <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wide">
+              Calcul pour ${tFormula} ${prob.targets.length > 1 ? `(Inconnue #${idx + 1})` : ""}
+            </h4>
+            ${stepsHTML}
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("method-1-content").innerHTML = `${prelimHTML}${m1Blocks}`;
+
+      // === MÉTHODE 2 : PAR LE NOMBRE DE RECETTES DE BASE (COEFFICIENT k) ===
+      const kCalcLine = g.domain === "m"
+        ? `k = m<sub>donnée</sub> / m<sub>1 recette</sub> = ${fmtNum(g.massGrams, 3)} g / ${fmtNum(gMassRecipe, 2)} g = <strong>${fmtNum(prob.kRecipe, 4)} recettes</strong>`
+        : `k = n<sub>donné</sub> / n<sub>1 recette</sub> = ${fmtNum(g.nMoles, 4)} mol / ${g.species.coeff} mol = <strong>${fmtNum(prob.kRecipe, 4)} recettes</strong>`;
+
+      const m2Blocks = prob.targets.map((t, idx) => {
+        const tFormula = formatFormulaHTML(t.species.formula);
+        const tMassRecipe = t.species.coeff * t.species.molarMass;
+        let calcLine = "";
+
+        if (t.domain === "m") {
+          if (t.isConcentration) {
+            calcLine = `
+              m(${tFormula}) = k × m<sub>1 recette</sub>(${tFormula}) = ${fmtNum(prob.kRecipe, 4)} × ${fmtNum(tMassRecipe, 2)} g = ${fmtNum(t.massGrams, 3)} g<br>
+              C(${tFormula}) = ${fmtNum(t.massGrams, 3)} g ÷ ${fmtNum(t.volL, 3)} L = <strong class="text-emerald-700">${fmtNum(t.expectedValue, 2)} g/L</strong>
+            `;
+          } else {
+            calcLine = `m(${tFormula}) = k × m<sub>1 recette</sub>(${tFormula}) = ${fmtNum(prob.kRecipe, 4)} × ${fmtNum(tMassRecipe, 2)} g = <strong class="text-emerald-700">${fmtNum(t.expectedValue, 2)} g</strong>`;
+          }
+        } else {
+          if (t.isConcentration) {
+            calcLine = `
+              n(${tFormula}) = k × n<sub>1 recette</sub>(${tFormula}) = ${fmtNum(prob.kRecipe, 4)} × ${t.species.coeff} mol = ${fmtNum(t.nMoles, 4)} mol<br>
+              C(${tFormula}) = ${fmtNum(t.nMoles, 4)} mol ÷ ${fmtNum(t.volL, 3)} L = <strong class="text-emerald-700">${fmtNum(t.expectedValue, 2)} mol/L</strong>
+            `;
+          } else {
+            calcLine = `n(${tFormula}) = k × n<sub>1 recette</sub>(${tFormula}) = ${fmtNum(prob.kRecipe, 4)} × ${t.species.coeff} mol = <strong class="text-emerald-700">${fmtNum(t.expectedValue, 2)} mol</strong>`;
+          }
+        }
+
+        return `
+          <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 font-mono text-xs sm:text-sm space-y-1">
+            <p class="font-sans font-bold text-xs text-slate-700">Pour ${tFormula} ${prob.targets.length > 1 ? `(#${idx + 1})` : ""} :</p>
+            <p>${calcLine}</p>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("method-2-content").innerHTML = `
+        ${prelimHTML}
+        <div class="p-3.5 rounded-xl bg-teal-50/80 border border-teal-200 space-y-1.5">
+          <p class="font-bold text-teal-900 text-xs uppercase">Étape 1 : Trouver le facteur multiplicateur « k » (nombre de recettes)</p>
+          <p class="text-xs text-slate-700">On cherche par quel facteur multiplier toute l'équation de base :</p>
+          <p class="font-mono text-xs sm:text-sm text-slate-900">${kCalcLine}</p>
+        </div>
+        <div class="space-y-2">
+          <p class="font-bold text-slate-800 text-xs uppercase">Étape 2 : Multiplier la colonne de chaque inconnue par k</p>
+          ${m2Blocks}
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       9. INITIALISATION & ÉCOUTEURS D'ÉVÉNEMENTS
+       ========================================================================= */
+
+    function selectPeriodicElement(z) {
+      const elData = PERIODIC_TABLE.find(item => item[0] === z);
+      if (!elData) return;
+      const [numZ, sym, mass, , , name] = elData;
+      const massDisplay = Number.isInteger(mass) ? `(${mass})` : fmtNum(mass, 2);
+
+      document.getElementById("sel-el-z").textContent = numZ;
+      document.getElementById("sel-el-sym").textContent = sym;
+      document.getElementById("sel-el-name").textContent = name;
+      document.getElementById("sel-el-mass").textContent = `${massDisplay} g/mol`;
+      document.getElementById("sel-el-title").textContent = `${name} (${sym})`;
+      document.getElementById("sel-el-details").innerHTML = `
+        Numéro atomique : <strong class="font-mono text-slate-800">${numZ}</strong> • Masse atomique : <strong class="font-mono text-teal-800">${massDisplay} g/mol</strong>
+      `;
+
+      document.querySelectorAll(".pt-cell").forEach(btn => {
+        const isSelected = Number(btn.dataset.z) === numZ;
+        btn.classList.toggle("ring-2", isSelected);
+        btn.classList.toggle("ring-teal-600", isSelected);
+        btn.classList.toggle("bg-teal-100", isSelected);
+      });
+    }
+
+    function populateMolarMassModal() {
+      const grid = document.getElementById("atomic-masses-grid");
+      const cells = PERIODIC_TABLE.map(([z, sym, mass, row, col, name]) => {
+        const massDisplay = Number.isInteger(mass) ? `(${mass})` : fmtNum(mass, 2);
+        const isLanthanideOrActinide = row >= 9;
+        const bgClass = isLanthanideOrActinide
+          ? "bg-teal-50/70 border-teal-200 hover:bg-teal-100/70"
+          : "bg-white border-slate-200 hover:border-teal-400 hover:bg-teal-50/40";
+        return `
+          <button type="button" data-z="${z}" title="${name} (${sym})" style="grid-row: ${row}; grid-column: ${col};" class="pt-cell p-1 rounded-lg border ${bgClass} flex flex-col justify-between leading-tight transition cursor-pointer text-left focus:outline-none">
+            <span class="text-[9px] font-mono text-slate-500 font-semibold">${z}</span>
+            <span class="text-xs sm:text-sm font-bold text-slate-900 text-center w-full my-0.5">${sym}</span>
+            <span class="text-[9px] font-mono text-teal-800 text-center w-full tracking-tighter">${massDisplay}</span>
+          </button>
+        `;
+      });
+
+      // Repères visuels des séries Lanthanides (57-71) et Actinides (89-103)
+      cells.push(`
+        <div style="grid-row: 6; grid-column: 3;" class="p-1 rounded-lg border border-dashed border-teal-300 bg-teal-50/50 flex flex-col items-center justify-center text-[9px] font-mono text-teal-800">
+          <span>57–71</span>
+        </div>
+        <div style="grid-row: 7; grid-column: 3;" class="p-1 rounded-lg border border-dashed border-teal-300 bg-teal-50/50 flex flex-col items-center justify-center text-[9px] font-mono text-teal-800">
+          <span>89–103</span>
+        </div>
+        <div style="grid-row: 8; grid-column: 1 / span 18;" class="h-2"></div>
+      `);
+
+      grid.innerHTML = cells.join("");
+
+      grid.querySelectorAll(".pt-cell").forEach(btn => {
+        btn.addEventListener("click", () => selectPeriodicElement(Number(btn.dataset.z)));
+      });
+
+      // Sélection initiale par défaut (Carbone, Z = 6)
+      selectPeriodicElement(6);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      populateMolarMassModal();
+
+      // Écouteurs des boutons de préréglages de difficulté
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+      });
+
+      // Écouteurs des cases à cocher individuelles
+      const checkboxIds = [
+        "opt-complete-eq", "opt-balance-eq",
+        "opt-ratio-mol", "opt-ratio-mass", "opt-ratio-mixed",
+        "opt-sol-given", "opt-sol-target", "opt-multi-unknown"
+      ];
+      checkboxIds.forEach(id => {
+        document.getElementById(id).addEventListener("change", () => {
+          updateDifficultyIndicator();
+          generateNewProblem();
+        });
+      });
+
+      // Boutons de génération d'exercice
+      document.getElementById("btn-new-exercise-sidebar").addEventListener("click", generateNewProblem);
+      document.getElementById("btn-next-exercise").addEventListener("click", generateNewProblem);
+
+      // Boutons d'historique et de réinitialisation de session
+      document.getElementById("btn-prev-history").addEventListener("click", () => {
+        if (state.historyIndex > 0) loadHistoryEntry(state.historyIndex - 1);
+      });
+      document.getElementById("btn-next-history").addEventListener("click", () => {
+        if (state.historyIndex < state.history.length - 1) loadHistoryEntry(state.historyIndex + 1);
+      });
+      document.getElementById("btn-reset-session").addEventListener("click", resetSessionAndHistory);
+
+      // Boutons de vérification et d'indice
+      document.getElementById("btn-check-answer").addEventListener("click", checkStudentSubmission);
+      document.getElementById("btn-request-hint").addEventListener("click", requestStepByStepHint);
+
+      // Navigation entre les paliers d'aide
+      document.getElementById("btn-next-step-1").addEventListener("click", () => {
+        const prob = state.currentProblem;
+        openScaffoldingAtStep(prob.options.balanceEq ? 2 : 3);
+      });
+      document.getElementById("btn-next-step-2").addEventListener("click", () => openScaffoldingAtStep(3));
+      document.getElementById("btn-next-step-3").addEventListener("click", () => openScaffoldingAtStep(4));
+
+      // Actions du Palier 2 (Bilan des atomes)
+      document.getElementById("btn-recheck-atoms").addEventListener("click", renderStep2AtomBalance);
+      document.getElementById("btn-autofill-balance").addEventListener("click", () => {
+        const prob = state.currentProblem;
+        prob.reaction.reactants.forEach((r, i) => {
+          const el = document.getElementById(`coeff-r-${i}`);
+          if (el) el.value = r.coeff;
+        });
+        prob.reaction.products.forEach((p, i) => {
+          const el = document.getElementById(`coeff-p-${i}`);
+          if (el) el.value = p.coeff;
+        });
+        renderStep2AtomBalance();
+      });
+
+      // Actions du Palier 3 (Tableau de stœchiométrie)
+      document.getElementById("btn-check-stoich-table").addEventListener("click", checkStoichTableInputs);
+      document.getElementById("btn-fill-stoich-table").addEventListener("click", autofillStoichTable);
+
+      // Onglets des 2 méthodes du Palier 4
+      const tab1 = document.getElementById("tab-method-proportion");
+      const tab2 = document.getElementById("tab-method-recipe");
+      const m1Content = document.getElementById("method-1-content");
+      const m2Content = document.getElementById("method-2-content");
+
+      tab1.addEventListener("click", () => {
+        state.activeMethodTab = 1;
+        tab1.className = "px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition";
+        tab2.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition";
+        m1Content.classList.remove("hidden");
+        m2Content.classList.add("hidden");
+        saveSessionState();
+      });
+
+      tab2.addEventListener("click", () => {
+        state.activeMethodTab = 2;
+        tab2.className = "px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition";
+        tab1.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition";
+        m2Content.classList.remove("hidden");
+        m1Content.classList.add("hidden");
+        saveSessionState();
+      });
+
+      // Modale des masses molaires
+      const modal = document.getElementById("molar-modal");
+      document.getElementById("btn-toggle-molar-modal").addEventListener("click", () => modal.classList.remove("hidden"));
+      document.getElementById("btn-close-molar-modal").addEventListener("click", () => modal.classList.add("hidden"));
+      modal.addEventListener("click", e => {
+        if (e.target === modal) modal.classList.add("hidden");
+      });
+
+      // Fermer le bandeau de notification de restauration
+      document.getElementById("btn-dismiss-toast")?.addEventListener("click", () => {
+        document.getElementById("session-restored-toast")?.classList.add("hidden");
+      });
+
+      // Sauvegarde de sécurité avant mise en veille ou changement d'onglet
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") saveSessionState();
+      });
+      window.addEventListener("beforeunload", saveSessionState);
+
+      // Lancement initial ou restauration automatique de la session sauvegardée
+      const savedSession = loadSessionState();
+      if (savedSession) {
+        restoreSession(savedSession);
+      } else {
+        updateDifficultyIndicator("intermediaire");
+        generateNewProblem();
+      }
+    });
+  </script>
+</body>
+</html>
